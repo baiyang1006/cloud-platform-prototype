@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>云链果仓 · CRM端</title>
-  <style>
-/* ===== Design Contract: business-international / Element UI style ===== */
+  <style>/* ===== Design Contract: business-international / Element UI style ===== */
 /* Based on existing system screenshots: blue header (#409EFF), dark sidebar (#304156) */
 
 :root {
@@ -473,7 +472,7 @@ body {
   .modal { width: 95%; }
   .info-grid { grid-template-columns: 1fr; }
 }
-  </style>
+</style>
   <style>
     /* ===== Dashboard Toolbar ===== */
     .dashboard-toolbar {
@@ -913,7 +912,7 @@ body {
     </div>
     <div class="sidebar__sub expanded">
       <div class="sidebar__sub-item" data-page="page-customer-quota" onclick="navigate('page-customer-quota', this)">客户额度欠款</div>
-      <div class="sidebar__sub-item" data-page="page-quota-dashboard" onclick="navigate('page-quota-dashboard', this)">额度使用看板</div>
+      <div class="sidebar__sub-item" data-page="page-quota-dashboard" onclick="navigate('page-quota-dashboard', this)" style="display:none;">额度使用看板</div>
       <div class="sidebar__sub-item" data-page="page-contracts" onclick="navigate('page-contracts', this)">合同管理</div>
       <div class="sidebar__sub-item" data-page="page-risk-list" onclick="navigate('page-risk-list', this)">风险清单</div>
     </div>
@@ -2249,8 +2248,7 @@ body {
   <div class="toast" id="crmToast"></div>
 
   <!-- ===== Scripts ===== -->
-  <script>
-// ===== CRM 端 Mock Data =====
+  <script>// ===== CRM 端 Mock Data =====
 // 当前登录租户：全区CRM
 
 const CRM = {
@@ -2695,7 +2693,7 @@ function crmEscapeHtml(s) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
 }
-  </script>
+</script>
   <script>
     // ===== 补丁：确保 customerQuota 有 usedLimit/usageRate 字段 =====
     (function () {
