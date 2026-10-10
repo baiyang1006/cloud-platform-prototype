@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云链集仓 · 商户端</title>
+  <style>
+/* ===== Design Contract: business-international / Element UI style ===== */
+/* Based on existing system screenshots: blue header (#409EFF), dark sidebar (#304156) */
+
+:root {
+  /* Color tokens */
+  --c-primary: #409EFF;
+  --c-primary-hover: #66b1ff;
+  --c-primary-active: #3a8ee6;
+  --c-primary-light: #ecf5ff;
+  --c-success: #67c23a;
+  --c-success-light: #f0f9eb;
+  --c-warning: #e6a23c;
+  --c-warning-light: #fdf6ec;
+  --c-danger: #f56c6c;
+  --c-danger-light: #fef0f0;
+  --c-info: #909399;
+  --c-info-light: #f4f4f5;
+
+  /* Sidebar dark theme */
+  --sidebar-bg: #304156;
+  --sidebar-text: #bfcbd9;
+  --sidebar-text-active: #ffffff;
+  --sidebar-item-hover: #263445;
+
+  /* Header */
+  --header-bg: #409EFF;
+  --header-text: #ffffff;
+
+  /* Content area */
+  --content-bg: #f0f2f5;
+  --card-bg: #ffffff;
+  --border-color: #e4e7ed;
+  --border-light: #ebeef5;
+  --text-primary: #303133;
+  --text-regular: #606266;
+  --text-secondary: #909399;
+  --text-placeholder: #c0c4cc;
+
+  /* Spacing */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 40px;
+
+  /* Radius */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+
+  /* Layout */
+  --header-h: 50px;
+  --sidebar-w: 200px;
+
+  /* Font */
+  --font-sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, monospace;
+}
+
+/* ===== Reset ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background: var(--content-bg);
+  line-height: 1.5;
+}
+
+/* ===== Header ===== */
+.app-header {
+  height: var(--header-h);
+  background: var(--header-bg);
+  color: var(--header-text);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+}
+.app-header__brand {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 16px; font-weight: 600; margin-right: 24px;
+}
+.app-header__brand .logo {
+  width: 28px; height: 28px; background: rgba(255,255,255,0.15);
+  border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.app-header__nav { display: flex; gap: 2px; }
+.app-header__nav-item {
+  padding: 6px 14px; font-size: 14px; cursor: pointer;
+  border-radius: var(--r-sm); transition: background 0.2s;
+}
+.app-header__nav-item:hover { background: rgba(255,255,255,0.1); }
+.app-header__nav-item.active { background: rgba(255,255,255,0.2); font-weight: 500; }
+.app-header__user {
+  margin-left: auto; display: flex; align-items: center; gap: 8px;
+  font-size: 13px;
+}
+.app-header__user .avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+
+/* ===== Sidebar ===== */
+.app-sidebar {
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  overflow-y: auto;
+  z-index: 50;
+}
+.sidebar__group-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #6b7a8d;
+  padding: 8px 20px 4px;
+  letter-spacing: 0.5px;
+}
+.sidebar__item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--sidebar-text);
+}
+.sidebar__item:hover { background: var(--sidebar-item-hover); color: var(--sidebar-text-active); }
+.sidebar__item.active { background: var(--sidebar-item-hover); color: var(--sidebar-text-active); border-right: 3px solid var(--c-primary); }
+.sidebar__item.disabled { color: #5a6477; cursor: not-allowed; }
+.sidebar__item.disabled:hover { background: transparent; }
+.sidebar__divider { height: 1px; background: rgba(255,255,255,0.08); margin: 6px 0; }
+.sidebar__icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.8; }
+
+/* Collapsible nav groups */
+.sidebar__nav-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 20px; font-size: 14px; cursor: pointer; user-select: none;
+  transition: all 0.2s; color: var(--sidebar-text);
+}
+.sidebar__nav-item:hover { background: var(--sidebar-item-hover); color: var(--sidebar-text-active); }
+.sidebar__nav-item.standalone.active { background: var(--sidebar-item-hover); color: var(--sidebar-text-active); border-right: 3px solid var(--c-primary); }
+.sidebar__nav-arrow { font-size: 12px; transition: transform 0.2s; }
+.sidebar__nav-item.expanded .sidebar__nav-arrow { transform: rotate(90deg); }
+.sidebar__sub { overflow: hidden; max-height: 0; transition: max-height 0.25s ease; }
+.sidebar__sub.expanded { max-height: 300px; }
+.sidebar__sub-item {
+  padding: 9px 20px 9px 36px; font-size: 13px; cursor: pointer; transition: all 0.2s;
+  color: var(--sidebar-text);
+}
+.sidebar__sub-item:hover { background: var(--sidebar-item-hover); color: var(--sidebar-text-active); }
+.sidebar__sub-item.active { color: var(--sidebar-text-active); background: var(--sidebar-item-hover); border-right: 3px solid var(--c-primary); }
+
+/* ===== Content area ===== */
+.app-content {
+  margin-left: var(--sidebar-w);
+  margin-top: var(--header-h);
+  padding: 16px;
+  min-height: calc(100vh - var(--header-h));
+}
+.breadcrumb {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;
+}
+.breadcrumb a { color: var(--text-secondary); text-decoration: none; }
+.breadcrumb a:hover { color: var(--c-primary); }
+.breadcrumb__separator { color: var(--text-placeholder); }
+.breadcrumb__back {
+  display: inline-flex; align-items: center; gap: 4px;
+  color: var(--text-secondary); cursor: pointer; text-decoration: none;
+  font-size: 13px; margin-right: 12px; padding: 4px 10px; border-radius: 4px;
+  transition: all 0.2s;
+}
+.breadcrumb__back:hover { color: var(--c-primary); background: #ecf5ff; }
+
+/* ===== Detail toolbar ===== */
+.detail-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.detail-toolbar__title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+.detail-toolbar__actions { display: flex; gap: 8px; }
+
+/* ===== Card ===== */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--r-md);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  margin-bottom: var(--sp-4);
+  overflow: hidden;
+}
+.card__header {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card__body { padding: 20px; }
+
+/* ===== Table ===== */
+.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.data-table th {
+  background: #fafafa;
+  color: var(--text-secondary);
+  font-weight: 500;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-regular);
+}
+.data-table tbody tr:hover { background: #fafafa; }
+.data-table .col-action a { color: var(--c-primary); text-decoration: none; margin-right: 8px; cursor: pointer; }
+.data-table .col-action a:hover { color: var(--c-primary-hover); }
+.data-table .col-action a.danger { color: var(--c-danger); }
+.data-table .col-divider { display: inline-block; width: 1px; height: 12px; background: #e4e7ed; margin: 0 8px; vertical-align: middle; }
+
+/* ===== Tags / Badges ===== */
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 12px;
+  border-radius: var(--r-sm);
+  line-height: 1.4;
+}
+.tag--success { background: var(--c-success-light); color: var(--c-success); }
+.tag--warning { background: var(--c-warning-light); color: var(--c-warning); }
+.tag--danger { background: var(--c-danger-light); color: var(--c-danger); }
+.tag--info { background: var(--c-info-light); color: var(--c-info); }
+.tag--primary { background: var(--c-primary-light); color: var(--c-primary); }
+.tag--neutral { background: #f0f2f5; color: var(--text-secondary); }
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 7px 16px;
+  font-size: 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  color: var(--text-regular);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn:hover { color: var(--c-primary); border-color: var(--c-primary-light); background: var(--c-primary-light); }
+.btn--primary { background: var(--c-primary); color: #fff; border-color: var(--c-primary); }
+.btn--primary:hover { background: var(--c-primary-hover); border-color: var(--c-primary-hover); color: #fff; }
+.btn--danger { background: var(--c-danger); color: #fff; border-color: var(--c-danger); }
+.btn--danger:hover { background: #f78989; border-color: #f78989; color: #fff; }
+.btn--text { border: none; background: none; color: var(--c-primary); padding: 4px 8px; }
+.btn--text:hover { background: var(--c-primary-light); }
+.btn--sm { padding: 5px 10px; font-size: 12px; }
+
+/* ===== Modal / Dialog ===== */
+.modal-overlay {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--card-bg);
+  border-radius: var(--r-md);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  width: 520px;
+  max-width: 90%;
+  max-height: 85vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.modal--wide { width: 720px; }
+.modal__header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 16px;
+  font-weight: 600;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.modal__header .close { cursor: pointer; font-size: 20px; color: var(--text-secondary); }
+.modal__body { padding: 20px; overflow-y: auto; }
+.modal__footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-light);
+  display: flex; justify-content: flex-end; gap: 8px;
+}
+
+/* ===== Form ===== */
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block; font-size: 14px; color: var(--text-primary);
+  margin-bottom: 6px;
+}
+.form-group label .req { color: var(--c-danger); }
+.form-input, .form-select {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--r-sm);
+  color: var(--text-primary);
+  background: var(--card-bg);
+  transition: border-color 0.2s;
+}
+.form-input:focus, .form-select:focus {
+  outline: none;
+  border-color: var(--c-primary);
+}
+.form-input::placeholder { color: var(--text-placeholder); }
+.form-row { display: flex; gap: 16px; }
+.form-row .form-group { flex: 1; }
+
+/* ===== Annotation / Logic Note ===== */
+.annotation {
+  background: #fffbe6;
+  border: 1px solid #ffe58f;
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.annotation__icon {
+  width: 18px; height: 18px; flex-shrink: 0;
+  background: #faad14; color: #fff; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+}
+.annotation strong { color: var(--text-primary); }
+.annotation p { margin: 0; color: var(--text-regular); }
+
+/* annotation toggle */
+.annotation-toggle {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 13px; color: var(--c-primary); cursor: pointer;
+  margin-bottom: 8px;
+}
+.annotations.hidden .annotation { display: none; }
+
+/* ===== Checkbox table ===== */
+.checkbox-cell { width: 36px; text-align: center; }
+.data-table .checkbox-cell input[type="checkbox"] { cursor: pointer; }
+
+/* ===== Detail info grid ===== */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px 24px;
+}
+.info-vertical {
+  display: flex; flex-direction: column; gap: 16px;
+}
+.info-vertical .info-item { display: flex; flex-direction: row; align-items: flex-start; gap: 12px; }
+.info-vertical .info-item__label { width: 120px; flex-shrink: 0; text-align: right; }
+.info-vertical .info-item__value { flex: 1; }
+.info-item {
+  display: flex; flex-direction: column; gap: 4px;
+}
+.info-item__label { font-size: 12px; color: var(--text-secondary); }
+.info-item__value { font-size: 14px; color: var(--text-primary); }
+
+/* ===== Tabs ===== */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border-color); margin-bottom: 16px; }
+.tab {
+  padding: 8px 20px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.2s;
+}
+.tab:hover { color: var(--c-primary); }
+.tab.active { color: var(--c-primary); border-bottom-color: var(--c-primary); font-weight: 500; }
+
+/* ===== Toast ===== */
+.toast {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  border-radius: var(--r-sm);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  padding: 10px 20px;
+  font-size: 14px;
+  z-index: 300;
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+.toast.show { display: flex; animation: fadeIn 0.3s; }
+.toast--success { border-left: 4px solid var(--c-success); }
+.toast--warning { border-left: 4px solid var(--c-warning); }
+.toast--error { border-left: 4px solid var(--c-danger); }
+@keyframes fadeIn { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ===== Empty state ===== */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* ===== Update badge（本次变动标记） ===== */
+.update-badge {
+  display: inline-block;
+  padding: 0 5px;
+  margin-left: 6px;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: #fa8c16;
+  border-radius: 2px;
+  vertical-align: middle;
+  animation: badge-pulse 1.8s ease-in-out infinite;
+}
+.update-badge::before { content: '更新'; }
+@keyframes badge-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(250, 140, 22, 0.5); }
+  50% { box-shadow: 0 0 0 4px rgba(250, 140, 22, 0); }
+}
+
+/* 一级菜单变动圆点（更精准定位变动所在分组） */
+.update-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: #fa8c16;
+  vertical-align: middle;
+  animation: badge-pulse 1.8s ease-in-out infinite;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .app-header__nav { display: none; }
+  .app-sidebar { width: 160px; }
+  .app-content { margin-left: 160px; }
+  .modal { width: 95%; }
+  .info-grid { grid-template-columns: 1fr; }
+}
+  </style>
+  <style>
+    /* ===== Header 蓝色（与截图一致） ===== */
+    .app-header { background: #1890ff; }
+    .app-header__nav-item.active { background: rgba(255,255,255,0.18); }
+
+    /* ===== 顶部一级导航（多标签） ===== */
+    .app-header__nav { gap: 0; }
+    .app-header__nav-item { font-size: 13px; padding: 6px 12px; }
+
+    .app-header__right { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 13px; }
+    .app-header__right .sep { width: 1px; height: 16px; background: rgba(255,255,255,0.25); }
+    .company-select { display: flex; align-items: center; gap: 4px; cursor: pointer; padding: 4px 8px; border-radius: 4px; }
+    .company-select:hover { background: rgba(255,255,255,0.12); }
+    .app-header__user .avatar { background: rgba(255,255,255,0.25); }
+
+    /* ===== 页面切换 ===== */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ===== 面包屑 + tab 条 ===== */
+    .page-topbar { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .page-topbar__left { display: flex; align-items: center; gap: 8px; }
+    .page-tab {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #fff; border-radius: 4px 4px 0 0; padding: 6px 14px;
+      font-size: 14px; color: var(--text-primary); border: 1px solid var(--border-light); border-bottom: none;
+      position: relative; top: 1px;
+    }
+    .page-tab .tab-close { cursor: pointer; color: var(--text-secondary); font-size: 16px; }
+    .page-topbar__actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .page-topbar__row { display: flex; gap: 8px; }
+
+    /* ===== 快速开单：表单区 ===== */
+    .order-card {
+      background: #fff; border-radius: 4px; margin-bottom: 12px;
+      border: 1px solid var(--border-light);
+    }
+    .order-card__head {
+      padding: 8px 16px; font-size: 14px; font-weight: 600; color: var(--text-primary);
+      border-bottom: 1px solid var(--border-light); background: #fafafa;
+    }
+    .order-card__body { padding: 16px; }
+
+    /* 单据信息栅格 */
+    .field-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 20px; align-items: flex-start; }
+    .field-radio { min-width: 0; }
+    .field-radio .field__label { white-space: nowrap; }
+    .field-radio .radio-group { flex-wrap: nowrap; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field__label { font-size: 13px; color: var(--text-regular); display: flex; align-items: center; gap: 2px; }
+    .field__label .req { color: var(--c-danger); }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 6px 10px; font-size: 13px;
+      border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);
+      background: #fff; transition: border-color 0.2s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--c-primary); }
+    .field textarea { resize: vertical; min-height: 32px; }
+    .field--full { grid-column: span 4; }
+    .field--2 { grid-column: span 2; }
+
+    /* 单选按钮组 */
+    .radio-group { display: flex; gap: 10px; align-items: center; padding: 6px 0; flex-wrap: nowrap; }
+    .radio-item { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 13px; color: var(--text-primary); white-space: nowrap; }
+    .radio-item input { margin: 0; cursor: pointer; }
+
+    /* 客户选择框 */
+    .cust-picker { display: flex; gap: 6px; }
+    .cust-picker input { flex: 1; }
+    .cust-picker .btn { padding: 6px 12px; font-size: 13px; }
+
+    /* 额度卡（跨信控上限额度 + 进度条） */
+    .limit-card {
+      margin-top: 12px; padding: 14px 16px; border-radius: 6px;
+      background: #f0f9ff; border: 1px solid #d6e8ff;
+    }
+    .limit-card__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .limit-card__title { font-size: 13px; font-weight: 600; color: #1890ff; }
+    .limit-card__rate { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .limit-card__nums { display: flex; gap: 24px; font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+    .limit-card__nums b { color: var(--text-primary); font-size: 14px; }
+    .limit-card__bar { height: 8px; border-radius: 4px; background: #e5e7eb; overflow: hidden; position: relative; }
+    .limit-card__fill { height: 100%; border-radius: 4px; transition: width 0.3s; background: #67c23a; }
+    .limit-card.warn { background: #fdf6ec; border-color: #f5dab1; }
+    .limit-card.warn .limit-card__title { color: #e6a23c; }
+    .limit-card.warn .limit-card__fill { background: #e6a23c; }
+    .limit-card.over { background: #fef0f0; border-color: #fbc4c4; }
+    .limit-card.over .limit-card__title { color: #f56c6c; }
+    .limit-card.over .limit-card__fill { background: #f56c6c; }
+    .limit-card__tip { margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
+    .limit-card.warn .limit-card__tip, .limit-card.over .limit-card__tip { font-weight: 600; }
+    .limit-card.warn .limit-card__tip { color: #e6a23c; }
+    .limit-card.over .limit-card__tip { color: #f56c6c; }
+
+    /* ===== 商品明细 / 费用明细 表格 ===== */
+    .detail-table-wrap { overflow-x: auto; }
+    .detail-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 900px; }
+    .detail-table th {
+      background: #fafafa; color: var(--text-secondary); font-weight: 500;
+      padding: 8px 6px; border: 1px solid var(--border-light); text-align: center; white-space: nowrap;
+    }
+    .detail-table td { padding: 6px; border: 1px solid var(--border-light); text-align: center; color: var(--text-regular); }
+    .detail-table td input { width: 100%; border: 1px solid transparent; padding: 4px 6px; font-size: 12px; text-align: center; border-radius: 2px; background: transparent; }
+    .detail-table td input:focus { border-color: var(--c-primary); background: #fff; }
+    .detail-table tfoot td { background: #fafafa; font-weight: 600; color: var(--text-primary); }
+    .detail-table .empty-row td { text-align: center; color: var(--text-placeholder); padding: 24px 6px; }
+    .detail-table .op-link { color: var(--c-danger); cursor: pointer; }
+    .detail-table .op-link:hover { color: #f78989; }
+
+    .table-toolbar { display: flex; gap: 8px; margin-bottom: 8px; }
+
+    /* 订单总额汇总 */
+    .order-total {
+      display: flex; justify-content: flex-end; align-items: center; gap: 24px;
+      padding: 12px 16px; background: #fafafa; border-radius: 4px; margin-top: 8px; font-size: 14px;
+    }
+    .order-total__item { display: flex; align-items: center; gap: 6px; color: var(--text-regular); }
+    .order-total__item b { font-size: 16px; }
+    .order-total__main { color: var(--text-primary); }
+    .order-total__main b { color: var(--c-danger); font-size: 18px; }
+
+    /* 保存/提交 大按钮 */
+    .order-actions { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+    .btn-save { background: #1890ff; color: #fff; border: 1px solid #1890ff; padding: 8px 28px; font-size: 14px; border-radius: 4px; cursor: pointer; transition: all 0.2s; }
+    .btn-save:hover { background: #40a9ff; border-color: #40a9ff; }
+    .btn-submit { background: #fa8c16; color: #fff; border: 1px solid #fa8c16; padding: 8px 28px; font-size: 14px; border-radius: 4px; cursor: pointer; transition: all 0.2s; }
+    .btn-submit:hover { background: #ffa940; border-color: #ffa940; }
+    .btn-ghost { background: #fff; border: 1px solid var(--border-color); color: var(--text-regular); padding: 6px 14px; font-size: 13px; border-radius: 4px; cursor: pointer; }
+    .btn-ghost:hover { color: #1890ff; border-color: #1890ff; }
+
+    /* ===== 客户管理列表 ===== */
+    .search-bar {
+      background: #fff; border-radius: 4px; border: 1px solid var(--border-light);
+      padding: 12px 16px; margin-bottom: 12px;
+    }
+    .search-bar__row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .search-field { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-regular); }
+    .search-field input { width: 180px; padding: 6px 10px; font-size: 13px; border: 1px solid var(--border-color); border-radius: 4px; }
+    .search-field input:focus { outline: none; border-color: #1890ff; }
+
+    .list-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .list-toolbar__left { display: flex; gap: 8px; }
+    .list-toolbar__right { font-size: 13px; color: var(--text-secondary); }
+
+    .cust-table-wrap { background: #fff; border-radius: 4px; border: 1px solid var(--border-light); overflow: hidden; }
+    .cust-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .cust-table th {
+      background: #fafafa; color: var(--text-secondary); font-weight: 500;
+      padding: 10px 8px; border-bottom: 1px solid var(--border-color); text-align: left; white-space: nowrap;
+    }
+    .cust-table td { padding: 10px 8px; border-bottom: 1px solid var(--border-light); color: var(--text-regular); white-space: nowrap; }
+    .cust-table tbody tr:hover { background: #fafafa; }
+    .cust-table .ck { width: 36px; text-align: center; }
+    .cust-table .op a { color: #1890ff; text-decoration: none; cursor: pointer; margin-right: 2px; }
+    .cust-table .op a:hover { color: #40a9ff; }
+    .cust-table .op .sep { color: #e4e7ed; margin: 0 2px; }
+    .cust-table .op a.danger { color: var(--c-danger); }
+    .risk-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+
+    /* 分页 */
+    .pagination { display: flex; align-items: center; gap: 6px; justify-content: flex-end; padding: 12px 16px; font-size: 13px; color: var(--text-secondary); }
+    .pagination .pg-btn { min-width: 28px; height: 28px; padding: 0 6px; border: 1px solid var(--border-color); background: #fff; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+    .pagination .pg-btn:hover { border-color: #1890ff; color: #1890ff; }
+    .pagination .pg-btn.active { background: #1890ff; color: #fff; border-color: #1890ff; }
+    .pagination .pg-btn.disabled { color: #c0c4cc; cursor: not-allowed; }
+    .pagination .pg-jump input { width: 44px; padding: 4px 6px; text-align: center; border: 1px solid var(--border-color); border-radius: 4px; font-size: 13px; }
+
+    /* ===== 拦截/提示弹窗（复用 intercept-modal 风格） ===== */
+    .notice-modal { width: 420px; }
+    .notice-modal .modal__body { text-align: center; padding: 30px 20px; }
+    .notice-icon { width: 56px; height: 56px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 16px; }
+    .notice-modal .modal__title { font-size: 18px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
+    .notice-modal .modal__desc { font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; }
+    .notice-modal .modal__detail { background: #f5f7fa; border-radius: 6px; padding: 12px 16px; text-align: left; font-size: 13px; color: var(--text-regular); margin-bottom: 16px; }
+    .notice-modal .modal__detail-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .notice-modal .modal__detail-row:last-child { margin-bottom: 0; }
+
+    /* 添加客户表单 */
+    .add-form .field-grid { grid-template-columns: repeat(2, 1fr); }
+    .quick-fill { margin-top: 12px; padding: 10px 12px; background: #fffbe6; border: 1px solid #ffe58f; border-radius: 4px; }
+    .quick-fill__title { font-size: 12px; color: var(--text-regular); margin-bottom: 6px; }
+    .quick-fill__btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .quick-fill__btns button { padding: 3px 10px; font-size: 12px; border: 1px dashed #d48806; background: #fff; color: #d48806; border-radius: 4px; cursor: pointer; }
+    .quick-fill__btns button:hover { background: #fffbe6; }
+
+    /* 客户选择弹窗列表 */
+    .picker-search { margin-bottom: 12px; }
+    .picker-list { max-height: 420px; overflow-y: auto; border: 1px solid var(--border-light); border-radius: 4px; }
+    .picker-list table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .picker-list th { background: #fafafa; color: var(--text-secondary); font-weight: 500; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-light); position: sticky; top: 0; white-space: nowrap; }
+    .picker-list td { padding: 10px 12px; border-bottom: 1px solid var(--border-light); color: var(--text-regular); white-space: nowrap; }
+    .picker-list tbody tr { cursor: pointer; }
+    .picker-list tbody tr:hover { background: #ecf5ff; }
+    .picker-list tbody tr.selected { background: #ecf5ff; }
+    .picker-list .op a { color: #1890ff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <!-- ===== Header（蓝色，对齐截图） ===== -->
+  <header class="app-header">
+    <div class="app-header__brand">
+      <div class="logo">集</div>
+      <span>云链集仓</span>
+    </div>
+    <nav class="app-header__nav">
+      <span class="app-header__nav-item">基础数据</span>
+      <span class="app-header__nav-item">采购</span>
+      <span class="app-header__nav-item active">销售</span>
+      <span class="app-header__nav-item">库存</span>
+      <span class="app-header__nav-item">财务</span>
+      <span class="app-header__nav-item">报表</span>
+      <span class="app-header__nav-item">设置</span>
+      <span class="app-header__nav-item">质检</span>
+      <span class="app-header__nav-item">用友对接</span>
+      <span class="app-header__nav-item">线上商城</span>
+    </nav>
+    <div class="app-header__right">
+      <span style="cursor:pointer;">📞 联系客服</span>
+      <div class="company-select">北京AAA ▾</div>
+      <div class="app-header__user">
+        <div class="avatar">L</div>
+        <span>liang (销售部)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Sidebar（深色） ===== -->
+  <aside class="app-sidebar">
+    <!-- 基础数据 -->
+    <div class="sidebar__nav-item" onclick="toggleSidebarGroup(this)" id="navBase">
+      <span>基础数据</span><span class="update-dot"></span>
+      <span class="sidebar__nav-arrow">▶</span>
+    </div>
+    <div class="sidebar__sub" id="subBase">
+      <div class="sidebar__sub-item" onclick="goPage('customer')">首页</div>
+      <div class="sidebar__sub-item">商品</div>
+      <div class="sidebar__sub-item active" id="navCustomer" onclick="goPage('customer')">客户<span class="update-badge"></span></div>
+      <div class="sidebar__sub-item">供应商</div>
+      <div class="sidebar__sub-item">项目管理</div>
+      <div class="sidebar__sub-item">加工方</div>
+      <div class="sidebar__sub-item">指导价</div>
+      <div class="sidebar__sub-item">待审核客户</div>
+      <div class="sidebar__sub-item">结算账户</div>
+    </div>
+    <!-- 销售 -->
+    <div class="sidebar__nav-item expanded" onclick="toggleSidebarGroup(this)" id="navSale">
+      <span>销售</span><span class="update-dot"></span>
+      <span class="sidebar__nav-arrow">▶</span>
+    </div>
+    <div class="sidebar__sub expanded" id="subSale">
+      <div class="sidebar__sub-item active" id="navOrder" onclick="goPage('order')">快速开单<span class="update-badge"></span></div>
+      <div class="sidebar__sub-item">销售订单</div>
+      <div class="sidebar__sub-item">销售结算</div>
+      <div class="sidebar__sub-item">销售结算单</div>
+      <div class="sidebar__sub-item">销售日结未定价</div>
+      <div class="sidebar__sub-item">调账日志</div>
+      <div class="sidebar__sub-item">销售调整</div>
+      <div class="sidebar__sub-item">销售日结</div>
+      <div class="sidebar__sub-item">日结任务</div>
+    </div>
+    <!-- 其他折叠组 -->
+    <div class="sidebar__nav-item" onclick="toggleSidebarGroup(this)"><span>结算</span><span class="sidebar__nav-arrow">▶</span></div>
+    <div class="sidebar__sub"><div class="sidebar__sub-item">结算单</div></div>
+    <div class="sidebar__nav-item" onclick="toggleSidebarGroup(this)"><span>折让</span><span class="sidebar__nav-arrow">▶</span></div>
+    <div class="sidebar__sub"><div class="sidebar__sub-item">折让单</div></div>
+    <div class="sidebar__nav-item" onclick="toggleSidebarGroup(this)"><span>退货</span><span class="sidebar__nav-arrow">▶</span></div>
+    <div class="sidebar__sub"><div class="sidebar__sub-item">退货单</div></div>
+  </aside>
+
+  <!-- ===== Main Content ===== -->
+  <main class="app-content">
+
+    <!-- ============ 页面一：快速开单 ============ -->
+    <div class="page active" id="pageOrder">
+      <div class="breadcrumb">
+        <a href="#" onclick="goPage('order');return false;">首页</a>
+        <span class="breadcrumb__separator">/</span>
+        <span>快速开单</span>
+      </div>
+
+      <div class="page-topbar">
+        <div class="page-topbar__left">
+          <div class="page-tab">快速开单 <span class="tab-close" onclick="crmShowToast('已关闭标签页','info')">×</span></div>
+        </div>
+        <div class="page-topbar__actions">
+          <div class="page-topbar__row">
+            <button class="btn-ghost" onclick="refreshOrderData()">刷新数据</button>
+            <button class="btn-ghost" onclick="clearOrderData()">清空数据</button>
+            <button class="btn-ghost" onclick="crmShowToast('已关闭','info')">关闭</button>
+          </div>
+          <div class="page-topbar__row">
+            <button class="btn-save" onclick="submitOrder('save')">保存</button>
+            <button class="btn-submit" onclick="submitOrder('submit')">审核</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 销售单信息 -->
+      <div class="order-card">
+        <div class="order-card__head">销售单信息</div>
+        <div class="order-card__body">
+          <div class="field-grid">
+            <div class="field field-radio">
+              <div class="field__label">贸易方式</div>
+              <div class="radio-group">
+                <label class="radio-item"><input type="radio" name="trade" value="buyout" checked> 买断</label>
+                <label class="radio-item"><input type="radio" name="trade" value="settle"> 贸易后结算</label>
+              </div>
+            </div>
+            <div class="field field-radio">
+              <div class="field__label">是否定价</div>
+              <div class="radio-group">
+                <label class="radio-item"><input type="radio" name="price" value="no"> 未定价</label>
+                <label class="radio-item"><input type="radio" name="price" value="yes" checked> 已定价</label>
+              </div>
+            </div>
+            <div class="field field-radio">
+              <div class="field__label">结算方式</div>
+              <div class="radio-group">
+                <label class="radio-item"><input type="radio" name="pay" value="cash"> 现结</label>
+                <label class="radio-item"><input type="radio" name="pay" value="credit" checked> 挂账</label>
+              </div>
+            </div>
+            <div class="field field-radio">
+              <div class="field__label">配送方式</div>
+              <div class="radio-group">
+                <label class="radio-item"><input type="radio" name="delivery" value="self" checked> 自提</label>
+                <label class="radio-item"><input type="radio" name="delivery" value="delivery"> 配送</label>
+              </div>
+            </div>
+
+            <div class="field field--2">
+              <div class="field__label"><span class="req">*</span>客户</div>
+              <div class="cust-picker">
+                <input type="text" id="orderCustInput" placeholder="请选择客户" readonly style="background:#fafafa;cursor:pointer;">
+                <button class="btn btn--primary" onclick="openCustPicker()">选择</button>
+              </div>
+              <div id="orderLimitBar" class="limit-card" style="display:none;"></div>
+            </div>
+            <div class="field">
+              <div class="field__label">业务员</div>
+              <input type="text" value="liang(1)" readonly style="background:#fafafa;">
+            </div>
+
+            <div class="field field--full">
+              <div class="field__label">订单备注</div>
+              <input type="text" placeholder="订单备注">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 商品明细 -->
+      <div class="order-card">
+        <div class="order-card__head">商品明细</div>
+        <div class="order-card__body">
+          <div class="table-toolbar">
+            <button class="btn btn--primary btn--sm">+ 选择商品</button>
+            <button class="btn btn--sm" style="border-color:#13c2c2;color:#13c2c2;">填充特殊类型</button>
+            <button class="btn btn--sm" style="border-color:#13c2c2;color:#13c2c2;">填充销售数量</button>
+          </div>
+          <div class="detail-table-wrap">
+            <table class="detail-table" id="goodsTable">
+              <thead>
+                <tr>
+                  <th>序号</th><th>批号</th><th>柜号/车次号</th><th>商品编码</th><th>商品名称</th>
+                  <th>规格</th><th>特殊类型</th><th>上传照片</th><th>销售单位</th><th>销售数量</th>
+                  <th>辅助单位</th><th>辅助单位数量</th><th>销售单价</th><th>销售金额</th><th>备注</th><th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="goodsBody">
+                <tr class="empty-row"><td colspan="16">暂无商品数据，请点击「选择商品」添加</td></tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="9">合计</td>
+                  <td>销售总数量: <span id="sumQty">0.00</span></td>
+                  <td colspan="2">辅助单位总数量: <span id="sumAux">0.00</span></td>
+                  <td>商品销售总金额:</td>
+                  <td><span id="sumAmount">0.00</span></td>
+                  <td colspan="2"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 代垫销售费用 -->
+      <div class="order-card">
+        <div class="order-card__head">代垫销售费用</div>
+        <div class="order-card__body">
+          <div class="table-toolbar">
+            <button class="btn btn--primary btn--sm" onclick="addExpenseRow()">+ 加一项</button>
+          </div>
+          <div class="detail-table-wrap">
+            <table class="detail-table" id="expenseTable" style="min-width:680px;">
+              <thead>
+                <tr>
+                  <th>序号</th><th>日期</th><th>费用</th><th>费用类型</th><th>金额</th><th>备注</th><th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="expenseBody"></tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="4">合计</td>
+                  <td>代垫销售费用: <span id="sumExpense">0.00</span></td>
+                  <td colspan="2"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div class="order-total">
+            <div class="order-total__item">代垫销售费用: <b id="totExpense">0.00</b></div>
+            <div class="order-total__item">销售服务费: <b>0.00</b></div>
+            <div class="order-total__item order-total__main">订单总金额 (商品销售总金额 + 代垫销售费用 + 销售服务费): <b id="totOrder">0.00</b></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ============ 页面二：客户管理列表 ============ -->
+    <div class="page" id="pageCustomer">
+      <div class="breadcrumb">
+        <a href="#" onclick="goPage('customer');return false;">首页</a>
+        <span class="breadcrumb__separator">/</span>
+        <a href="#" onclick="goPage('order');return false;">快速开单</a>
+        <span class="breadcrumb__separator">/</span>
+        <span>客户</span>
+      </div>
+
+      <!-- 搜索栏 -->
+      <div class="search-bar">
+        <div class="search-bar__row">
+          <div class="search-field">客户ID <input type="text" id="sId" placeholder="客户ID"></div>
+          <div class="search-field">名称 <input type="text" id="sName" placeholder="名称"></div>
+          <div class="search-field">编码 <input type="text" id="sCode" placeholder="编码"></div>
+          <button class="btn btn--primary btn--sm" onclick="searchCustomers()">搜索</button>
+          <button class="btn btn--sm" onclick="resetSearch()">重置</button>
+          <button class="btn btn--sm">导出搜索结果</button>
+        </div>
+      </div>
+
+      <!-- 工具栏 -->
+      <div class="list-toolbar">
+        <div class="list-toolbar__left">
+          <button class="btn btn--sm">+ 设置收款账户</button>
+          <button class="btn btn--primary btn--sm" onclick="openAddCustModal()">+ 添加客户</button>
+          <button class="btn btn--sm">批量导入</button>
+        </div>
+        <div class="list-toolbar__right">共 <span id="custCount">0</span> 条记录</div>
+      </div>
+
+      <!-- 客户表格 -->
+      <div class="cust-table-wrap">
+        <div class="detail-table-wrap">
+          <table class="cust-table">
+            <thead>
+              <tr>
+                <th class="ck"><input type="checkbox"></th>
+                <th>客户ID</th><th>客户编码</th><th>客户名称</th><th>客户简称</th>
+                <th>实名校验</th><th>客户类型</th><th>是否禁用</th><th>负责人</th>
+                <th>手机</th><th>客户渠道</th><th>客户分类</th><th>风险等级</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="custBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button class="pg-btn disabled">‹</button>
+          <button class="pg-btn active">1</button>
+          <button class="pg-btn">2</button>
+          <button class="pg-btn">3</button>
+          <button class="pg-btn">4</button>
+          <button class="pg-btn">5</button>
+          <button class="pg-btn">6</button>
+          <button class="pg-btn">›</button>
+          <span style="margin:0 8px;">共 <span id="pgTotal">0</span> 条记录</span>
+          <span class="pg-jump">前往 <input type="text" value="1"> 页</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===== Modal：客户选择（开单） ===== -->
+  <div class="modal-overlay" id="custPickerModal">
+    <div class="modal" style="width:860px;">
+      <div class="modal__header"><span>选择客户</span><span class="close" onclick="closeModal('custPickerModal')">×</span></div>
+      <div class="modal__body">
+        <div class="picker-search">
+          <input type="text" id="pickerKeyword" placeholder="输入客户名称/编码搜索" oninput="renderPickerList()" style="width:100%;padding:8px 12px;border:1px solid var(--border-color);border-radius:4px;font-size:14px;">
+        </div>
+        <div class="picker-list" id="pickerList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal：添加客户（建档） ===== -->
+  <div class="modal-overlay" id="addCustModal">
+    <div class="modal" style="width:560px;">
+      <div class="modal__header"><span>添加客户</span><span class="close" onclick="closeModal('addCustModal')">×</span></div>
+      <div class="modal__body add-form">
+        <div class="field-grid">
+          <div class="field field--full">
+            <div class="field__label"><span class="req">*</span>客户名称</div>
+            <input type="text" id="addName" placeholder="请输入客户名称">
+          </div>
+          <div class="field">
+            <div class="field__label"><span class="req">*</span>证件号码</div>
+            <input type="text" id="addCert" placeholder="营业执照号/身份证号">
+          </div>
+          <div class="field">
+            <div class="field__label">客户简称</div>
+            <input type="text" id="addShort" placeholder="客户简称">
+          </div>
+          <div class="field">
+            <div class="field__label">客户类型</div>
+            <select id="addType">
+              <option value="合同客户">合同客户</option>
+              <option value="担保客户">担保客户</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field__label">手机</div>
+            <input type="text" id="addPhone" placeholder="手机号">
+          </div>
+          <div class="field field--full">
+            <div class="field__label">客户渠道</div>
+            <select id="addChannel"><option value="分销">分销</option><option value="直营">直营</option></select>
+          </div>
+        </div>
+        <div class="quick-fill">
+          <div class="quick-fill__title">快捷测试：点击下方按钮可一键填入风险客户信息，模拟建档校验</div>
+          <div class="quick-fill__btns" id="quickFillBtns"></div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeModal('addCustModal')">取消</button>
+        <button class="btn btn--primary" onclick="saveAddCustomer()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal：店长担保额度开单确认（软拦截） ===== -->
+  <div class="modal-overlay" id="limitModal">
+    <div class="modal notice-modal">
+      <div class="modal__header"><span>店长担保额度开单确认</span><span class="close" onclick="closeModal('limitModal')">×</span></div>
+      <div class="modal__body">
+        <div class="notice-icon" style="color:#e6a23c;background:#fdf6ec;">!</div>
+        <div class="modal__title">该客户跨信控上限额度已用尽，是否使用店长担保额度继续开单？</div>
+        <div class="modal__desc">继续开单将占用店长担保额度，请确认后继续</div>
+        <div class="modal__detail">
+          <div class="modal__detail-row"><span>客户名称</span><span id="limitCustName" style="font-weight:500;">—</span></div>
+          <div class="modal__detail-row"><span>跨信控上限额度</span><span id="limitTotal" style="font-weight:500;">—</span></div>
+          <div class="modal__detail-row"><span>已用额度</span><span id="limitUsed" style="color:#f56c6c;font-weight:600;">—</span></div>
+          <div class="modal__detail-row"><span>剩余可用额度</span><span id="limitRemain" style="color:#f56c6c;font-weight:600;">—</span></div>
+          <div class="modal__detail-row"><span>可用店长担保额度</span><span id="limitSmg" style="color:#67c23a;font-weight:600;">—</span></div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeModal('limitModal')">取消</button>
+        <button class="btn btn--primary" onclick="confirmLimitProceed()">使用店长担保继续开单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal：禁止开单（无可用店长担保额度） ===== -->
+  <div class="modal-overlay" id="orderForbiddenModal">
+    <div class="modal notice-modal">
+      <div class="modal__header"><span>禁止开单</span><span class="close" onclick="closeModal('orderForbiddenModal')">×</span></div>
+      <div class="modal__body">
+        <div class="notice-icon" style="color:#f56c6c;background:#fef0f0;">✕</div>
+        <div class="modal__title">该客户跨信控上限额度已超限，禁止开单</div>
+        <div class="modal__desc">该客户无可用店长担保额度，无法继续开单，请联系信控调整额度</div>
+        <div class="modal__detail">
+          <div class="modal__detail-row"><span>客户名称</span><span id="fbCustName" style="font-weight:500;">—</span></div>
+          <div class="modal__detail-row"><span>跨信控上限额度</span><span id="fbTotal" style="font-weight:500;">—</span></div>
+          <div class="modal__detail-row"><span>已用额度</span><span id="fbUsed" style="color:#f56c6c;font-weight:600;">—</span></div>
+          <div class="modal__detail-row"><span>剩余可用额度</span><span id="fbRemain" style="color:#f56c6c;font-weight:600;">—</span></div>
+          <div class="modal__detail-row"><span>可用店长担保额度</span><span id="fbSmg" style="color:#f56c6c;font-weight:600;">—</span></div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--danger" onclick="closeModal('orderForbiddenModal')">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal：恶劣级拦截（建档/启用失败） ===== -->
+  <div class="modal-overlay" id="riskInterceptModal">
+    <div class="modal notice-modal">
+      <div class="modal__header"><span id="riTitle">操作拦截</span><span class="close" onclick="closeModal('riskInterceptModal')">×</span></div>
+      <div class="modal__body">
+        <div class="notice-icon" style="color:#f56c6c;background:#fef0f0;">✕</div>
+        <div class="modal__title" id="riMainTitle">风险客户禁止建档</div>
+        <div class="modal__desc">该客户在 CRM 风险清单中为「恶劣级」</div>
+        <div class="modal__detail">
+          <div class="modal__detail-row"><span>客户名称</span><span id="riCustName" style="font-weight:500;">—</span></div>
+          <div class="modal__detail-row"><span>证件号码</span><span id="riCertNo">—</span></div>
+          <div class="modal__detail-row"><span>风险分级</span><span><span class="tag tag--danger">恶劣</span></span></div>
+          <div class="modal__detail-row"><span>风险内容</span><span id="riContent">—</span></div>
+          <div class="modal__detail-row"><span>涉及金额</span><span id="riAmount">—</span></div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--danger" onclick="closeModal('riskInterceptModal')">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal：普通级提示（建档/启用，可继续） ===== -->
+  <div class="modal-overlay" id="riskWarningModal">
+    <div class="modal notice-modal">
+      <div class="modal__header"><span id="rwTitle">风险提示</span><span class="close" onclick="closeModal('riskWarningModal')">×</span></div>
+      <div class="modal__body">
+        <div class="notice-icon" style="color:#e6a23c;background:#fdf6ec;">!</div>
+        <div class="modal__title" id="rwMainTitle">风险客户谨慎建档</div>
+        <div class="modal__desc">该客户在 CRM 风险清单中为「普通级」，请注意风险</div>
+        <div class="modal__detail">
+          <div class="modal__detail-row"><span>客户名称</span><span id="rwCustName" style="font-weight:500;">—</span></div>
+          <div class="modal__detail-row"><span>证件号码</span><span id="rwCertNo">—</span></div>
+          <div class="modal__detail-row"><span>风险分级</span><span><span class="tag tag--warning">普通</span></span></div>
+          <div class="modal__detail-row"><span>风险内容</span><span id="rwContent">—</span></div>
+          <div class="modal__detail-row"><span>涉及金额</span><span id="rwAmount">—</span></div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeModal('riskWarningModal')">取消</button>
+        <button class="btn btn--primary" id="rwConfirmBtn">确认继续</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="crmToast"></div>
+
+  <script>
+// ===== CRM 端 Mock Data =====
+// 当前登录租户：全区CRM
+
+const CRM = {
+  // 当前租户信息
+  tenant: {
+    id: 1,
+    name: '全区CRM',
+    type: 'CRM',
+    admin: { name: '张明', phone: '138****1234', email: 'zhangming@example.com' }
+  },
+
+  // 我的信控 - 已授权服务列表（只读）
+  myServices: [
+    { id: 1, name: '沈阳信控', bindStatus: 'active', bindTime: '2026-09-01 10:30:00', confirmTime: '2026-09-02 14:20:00', expireTime: '2027-09-01', operator: 'admin' },
+    { id: 2, name: '丹东信控', bindStatus: 'pending', bindTime: '2026-09-15 09:00:00', confirmTime: null, expireTime: '2027-09-15', operator: 'admin' },
+    { id: 3, name: '盘锦信控', bindStatus: 'active', bindTime: '2026-09-01 10:35:00', confirmTime: '2026-09-02 15:00:00', expireTime: '2027-09-01', operator: 'admin' },
+    { id: 6, name: '葫芦岛信控', bindStatus: 'expired', bindTime: '2025-09-20 11:00:00', confirmTime: '2025-09-21 09:30:00', expireTime: '2026-09-10', operator: 'admin' }
+  ],
+
+  // 风险清单
+  riskList: [
+    { id: 'R20260001', area: '沈阳', entity: '沈阳信控', custName: '辽宁某某商贸有限公司', custShort: '辽宁商贸', custType: '企业', certType: '营业执照', certNo: '91210100MA1234ABC', legalPerson: '王建国', legalPersonIdCard: '210102197501015678', contacts: [{ name: '张经理', phone: '138****1111', idCard: '210102199001011234' }, { name: '李会计', phone: '139****2222', idCard: '210102199506061234' }], content: '恶意拖欠货款，多次催收未果', amount: '51-100万', riskLevel: '恶劣', remark: '已发律师函', hasAttachment: true, createdAt: '2026-08-15 10:30:00', createdBy: '张明', updatedAt: '2026-09-10 14:00:00', updatedBy: '李娜' },
+    { id: 'R20260002', area: '沈阳', entity: '沈阳信控', custName: '沈阳某某生鲜超市', custShort: '沈阳生鲜', custType: '个体工商户', certType: '营业执照', certNo: '92210100MA5678DEF', legalPerson: '李秀兰', legalPersonIdCard: '210103198505055678', contacts: [{ name: '王老板', phone: '139****2222', idCard: '210103198505055678' }], content: '开具空头支票', amount: '11-50万', riskLevel: '恶劣', remark: '', hasAttachment: true, createdAt: '2026-08-20 09:15:00', createdBy: '张明', updatedAt: '2026-09-12 11:20:00', updatedBy: '张明' },
+    { id: 'R20260003', area: '丹东', entity: '丹东信控', custName: '丹东某某水产加工厂', custShort: '丹东水产', custType: '企业', certType: '营业执照', certNo: '91210600MA9012GHI', legalPerson: '陈志强', legalPersonIdCard: '210104198003156234', contacts: [{ name: '李厂长', phone: '137****3333', idCard: '210104199002023456' }], content: '合同纠纷，拒不履行付款义务', amount: '10万以内', riskLevel: '普通', remark: '诉讼中', hasAttachment: false, createdAt: '2026-09-01 14:00:00', createdBy: '王强', updatedAt: '2026-09-01 14:00:00', updatedBy: '王强' },
+    { id: 'R20260004', area: '盘锦', entity: '盘锦信控', custName: '盘锦某某米业', custShort: '盘锦米业', custType: '企业', certType: '营业执照', certNo: '91211100MA3456JKL', legalPerson: '赵国华', legalPersonIdCard: '210105197811207890', contacts: [{ name: '赵总', phone: '136****4444', idCard: '210105198808087890' }, { name: '钱经理', phone: '138****5678', idCard: '210105199002023456' }], content: '供应商货款逾期3个月', amount: '11-50万', riskLevel: '普通', remark: '已协商还款计划', hasAttachment: true, createdAt: '2026-09-05 11:00:00', createdBy: '张明', updatedAt: '2026-09-15 09:30:00', updatedBy: '李娜' },
+    { id: 'R20260005', area: '沈阳', entity: '沈阳信控', custName: '刘某某', custShort: '刘某', custType: '个人', certType: '身份证', certNo: '210102199503031234', legalPerson: '', legalPersonIdCard: '', contacts: [{ name: '刘某某', phone: '135****5555', idCard: '210102199503031234' }], content: '个人借款担保纠纷', amount: '10万以内', riskLevel: '普通', remark: '', hasAttachment: false, createdAt: '2026-09-08 16:30:00', createdBy: '李娜', updatedAt: '2026-09-08 16:30:00', updatedBy: '李娜' },
+    { id: 'R20260006', area: '丹东', entity: '丹东信控', custName: '丹东某某物流公司', custShort: '丹东物流', custType: '企业', certType: '营业执照', certNo: '91210600MA7890MNO', legalPerson: '孙伟', legalPersonIdCard: '210106197908014567', contacts: [{ name: '孙经理', phone: '134****6666', idCard: '210106199101014567' }], content: '运输途中货物损毁，拒不赔偿', amount: '51-100万', riskLevel: '恶劣', remark: '已立案', hasAttachment: true, createdAt: '2026-09-10 09:00:00', createdBy: '王强', updatedAt: '2026-09-14 15:00:00', updatedBy: '王强' },
+    { id: 'R20260007', area: '盘锦', entity: '盘锦信控', custName: '盘锦某某水产店', custShort: '盘锦水产', custType: '个体工商户', certType: '营业执照', certNo: '92211100MA2345PQR', legalPerson: '周明', legalPersonIdCard: '210107198503035678', contacts: [{ name: '周老板', phone: '133****7777', idCard: '210107199303035678' }], content: '欠款已结清，风险已解除', amount: '无', riskLevel: '无风险', remark: '2026-09-12已解除', hasAttachment: false, createdAt: '2026-08-25 10:00:00', createdBy: '张明', updatedAt: '2026-09-12 10:00:00', updatedBy: '张明' },
+    { id: 'R20260008', area: '沈阳', entity: '沈阳信控', custName: '沈阳某某餐饮管理公司', custShort: '沈阳餐饮', custType: '企业', certType: '营业执照', certNo: '91210100MA6789STU', legalPerson: '吴海涛', legalPersonIdCard: '210108198204046789', contacts: [{ name: '吴经理', phone: '132****8888', idCard: '210108199404046789' }], content: '拖欠供应商货款，已失联', amount: '101万以上', riskLevel: '恶劣', remark: '法人失联', hasAttachment: true, createdAt: '2026-09-12 14:30:00', createdBy: '张明', updatedAt: '2026-09-12 14:30:00', updatedBy: '张明' },
+    { id: 'R20260009', area: '丹东', entity: '丹东信控', custName: '丹东某某建材店', custShort: '丹东建材', custType: '个体工商户', certType: '营业执照', certNo: '92210600MA0123VWX', legalPerson: '郑丽华', legalPersonIdCard: '210109198606067890', contacts: [{ name: '郑老板', phone: '131****9999', idCard: '210109199606067890' }], content: '小额欠款逾期', amount: '10万以内', riskLevel: '普通', remark: '催收中', hasAttachment: false, createdAt: '2026-09-15 10:00:00', createdBy: '王强', updatedAt: '2026-09-15 10:00:00', updatedBy: '王强' },
+    { id: 'R20260010', area: '沈阳', entity: '沈阳信控', custName: '沈阳某某机电设备公司', custShort: '沈阳机电', custType: '企业', certType: '营业执照', certNo: '91210100MA4567YZA', legalPerson: '钱伟', legalPersonIdCard: '210110198707078901', contacts: [{ name: '钱总', phone: '130****0000', idCard: '210110199707078901' }, { name: '孙总监', phone: '131****1234', idCard: '210110199908088901' }], content: '设备质量问题引发合同纠纷', amount: '11-50万', riskLevel: '普通', remark: '仲裁中', hasAttachment: true, createdAt: '2026-09-16 09:00:00', createdBy: '李娜', updatedAt: '2026-09-16 09:00:00', updatedBy: '李娜' }
+  ],
+
+  // 客户额度欠款（信控服务同步的数据）
+  customerQuota: [
+    { id: 'C001', custCode: 'KH20260001', custName: '辽宁某某商贸有限公司', realNameCheck: '信息一致', xinKongFrozen: '否', totalBaseLimit: 500000, totalTempLimit: 100000, totalRemainLimit: 280000, totalDebt: 0, totalLimit: 500000, usedLimit: 320000, usageRate: 64, salesGuarantee: 200000, storeManagerGuarantee: 50000, developDept: '沈阳开拓一部', custChannel: '线下渠道', custCategory: 'A类客户', owner: '张明', phone: '138****1234', createdAt: '2026-01-15 10:30:00', createdBy: '张明', updatedAt: '2026-09-20 14:00:00', updatedBy: '李娜', xinKongService: '沈阳信控', merchant: '沈阳大东生鲜配送中心' },
+    { id: 'C002', custCode: 'KH20260002', custName: '沈阳某某生鲜超市', realNameCheck: '信息一致', xinKongFrozen: '否', totalBaseLimit: 200000, totalTempLimit: 0, totalRemainLimit: 20000, totalDebt: 50000, totalLimit: 200000, usedLimit: 180000, usageRate: 90, salesGuarantee: 80000, storeManagerGuarantee: 20000, developDept: '沈阳开拓二部', custChannel: '线下渠道', custCategory: 'B类客户', owner: '李娜', phone: '139****5678', createdAt: '2026-02-10 09:15:00', createdBy: '李娜', updatedAt: '2026-09-22 11:00:00', updatedBy: '张明', xinKongService: '沈阳信控', merchant: '沈阳铁西果蔬批发部' },
+    { id: 'C003', custCode: 'KH20260003', custName: '丹东某某水产加工厂', realNameCheck: '信息一致', xinKongFrozen: '否', totalBaseLimit: 800000, totalTempLimit: 100000, totalRemainLimit: 450000, totalDebt: 0, totalLimit: 800000, usedLimit: 450000, usageRate: 56.25, salesGuarantee: 300000, storeManagerGuarantee: 80000, developDept: '丹东开拓一部', custChannel: '线下渠道', custCategory: 'A类客户', owner: '王强', phone: '137****9012', createdAt: '2026-01-20 14:00:00', createdBy: '王强', updatedAt: '2026-09-18 16:30:00', updatedBy: '王强', xinKongService: '丹东信控', merchant: '丹东振兴水产批发部' },
+    { id: 'C004', custCode: 'KH20260004', custName: '盘锦某某米业', realNameCheck: '信息不一致', xinKongFrozen: '否', totalBaseLimit: 1000000, totalTempLimit: 200000, totalRemainLimit: -100000, totalDebt: 120000, totalLimit: 1000000, usedLimit: 1100000, usageRate: 110, salesGuarantee: 400000, storeManagerGuarantee: 100000, developDept: '盘锦开拓一部', custChannel: '线上渠道', custCategory: 'A类客户', owner: '赵磊', phone: '136****3456', createdAt: '2026-03-05 11:00:00', createdBy: '赵磊', updatedAt: '2026-09-25 09:30:00', updatedBy: '李娜', xinKongService: '盘锦信控', merchant: '盘锦兴隆台粮油配送站' },
+    { id: 'C005', custCode: 'KH20260005', custName: '刘某某', realNameCheck: '信息一致', xinKongFrozen: '否', totalBaseLimit: 50000, totalTempLimit: 0, totalRemainLimit: 20000, totalDebt: 0, totalLimit: 50000, usedLimit: 30000, usageRate: 60, salesGuarantee: 0, storeManagerGuarantee: 0, developDept: '沈阳开拓一部', custChannel: '线上渠道', custCategory: 'C类客户', owner: '张明', phone: '135****5555', createdAt: '2026-04-12 16:30:00', createdBy: '张明', updatedAt: '2026-09-10 10:00:00', updatedBy: '张明', xinKongService: '沈阳信控', merchant: '沈阳沈河社区团购点' },
+    { id: 'C006', custCode: 'KH20260006', custName: '丹东某某物流公司', realNameCheck: '信息一致', xinKongFrozen: '是', totalBaseLimit: 600000, totalTempLimit: 0, totalRemainLimit: 600000, totalDebt: 0, totalLimit: 600000, usedLimit: 0, usageRate: 0, salesGuarantee: 0, storeManagerGuarantee: 0, developDept: '丹东开拓二部', custChannel: '线下渠道', custCategory: 'B类客户', owner: '王强', phone: '134****6666', createdAt: '2026-02-28 09:00:00', createdBy: '王强', updatedAt: '2026-09-15 15:00:00', updatedBy: '王强', xinKongService: '丹东信控', merchant: '丹东元宝果蔬配送中心' },
+    { id: 'C007', custCode: 'KH20260007', custName: '沈阳某某餐饮管理公司', realNameCheck: '信息不一致', xinKongFrozen: '是', totalBaseLimit: 300000, totalTempLimit: 0, totalRemainLimit: 0, totalDebt: 280000, totalLimit: 300000, usedLimit: 300000, usageRate: 100, salesGuarantee: 150000, storeManagerGuarantee: 60000, developDept: '沈阳开拓二部', custChannel: '线下渠道', custCategory: 'B类客户', owner: '张明', phone: '132****8888', createdAt: '2026-03-18 14:30:00', createdBy: '张明', updatedAt: '2026-09-26 14:30:00', updatedBy: '张明', xinKongService: '沈阳信控', merchant: '沈阳大东生鲜配送中心' },
+    { id: 'C008', custCode: 'KH20260008', custName: '丹东某某建材店', realNameCheck: '信息一致', xinKongFrozen: '否', totalBaseLimit: 100000, totalTempLimit: 20000, totalRemainLimit: 18000, totalDebt: 0, totalLimit: 120000, usedLimit: 102000, usageRate: 85, salesGuarantee: 40000, storeManagerGuarantee: 10000, developDept: '丹东开拓一部', custChannel: '线下渠道', custCategory: 'C类客户', owner: '王强', phone: '131****9999', createdAt: '2026-05-08 10:00:00', createdBy: '王强', updatedAt: '2026-09-12 10:00:00', updatedBy: '王强', xinKongService: '丹东信控', merchant: '丹东振兴水产批发部' },
+    { id: 'C009', custCode: 'KH20260009', custName: '盘锦某某水产店', realNameCheck: '信息一致', xinKongFrozen: '否', totalBaseLimit: 80000, totalTempLimit: 0, totalRemainLimit: 80000, totalDebt: 0, totalLimit: 80000, usedLimit: 0, usageRate: 0, salesGuarantee: 0, storeManagerGuarantee: 0, developDept: '盘锦开拓一部', custChannel: '线上渠道', custCategory: 'C类客户', owner: '赵磊', phone: '133****7777', createdAt: '2026-06-01 09:00:00', createdBy: '赵磊', updatedAt: '2026-09-08 09:00:00', updatedBy: '赵磊', xinKongService: '盘锦信控', merchant: '盘锦大洼生鲜直供点' },
+    { id: 'C010', custCode: 'KH20260010', custName: '沈阳某某机电设备公司', realNameCheck: '信息一致', xinKongFrozen: '否', totalBaseLimit: 400000, totalTempLimit: 50000, totalRemainLimit: 300000, totalDebt: 0, totalLimit: 400000, usedLimit: 150000, usageRate: 37.5, salesGuarantee: 120000, storeManagerGuarantee: 30000, developDept: '沈阳开拓一部', custChannel: '线下渠道', custCategory: 'A类客户', owner: '李娜', phone: '130****0000', createdAt: '2026-02-15 13:00:00', createdBy: '张明', updatedAt: '2026-09-21 14:00:00', updatedBy: '李娜', xinKongService: '沈阳信控', merchant: '沈阳铁西果蔬批发部' }
+  ],
+
+  // 信控服务（筛选项下拉用）
+  xinKongOptions: ['沈阳信控', '丹东信控', '盘锦信控', '葫芦岛信控'],
+  // 各信控下的商户（筛选项联动用）
+  merchantByXinKong: {
+    '沈阳信控': ['沈阳大东生鲜配送中心', '沈阳铁西果蔬批发部', '沈阳沈河社区团购点'],
+    '丹东信控': ['丹东振兴水产批发部', '丹东元宝果蔬配送中心'],
+    '盘锦信控': ['盘锦兴隆台粮油配送站', '盘锦大洼生鲜直供点'],
+    '葫芦岛信控': ['葫芦岛连山水产商行']
+  },
+
+  // 客户详情（查看弹窗 - 4个Tab）
+  customerDetails: {
+    'C001': {
+      realName: { idCode: '210102199001011234', type: '企业', name: '辽宁某某商贸有限公司', legalPerson: '王建国', legalPersonIdCard: '210102197501015678', realNameCheck: '信息一致' },
+      basic: { custCode: 'KH20260001', custName: '辽宁某某商贸有限公司', custShort: '辽宁商贸', owner: '张明', phone: '138****1234', email: 'liaoningtrade@example.com', developDept: '沈阳开拓一部', custChannel: '线下渠道', custCategory: 'A类客户', custArea: '沈阳-大东区' },
+      receiver: { receiver: '李经理', receiverPhone: '139****1111', receiverArea: '沈阳-大东区', receiverAddr: '沈阳市大东区东北大马路123号' },
+      other: { salesman1: '张明', salesman2: '李娜', salesman3: '', remark: '重点客户，定期回访' },
+      contactAddr: { area: '沈阳-大东区', address: '沈阳市大东区东北大马路123号' },
+      billAddr: { area: '沈阳-大东区', address: '沈阳市大东区东北大马路123号' },
+      accounts: [{ bankCard: '6222 0200 1234 5678 901', bankName: '中国工商银行沈阳大东支行', cardHolder: '辽宁某某商贸有限公司', operateTime: '2026-01-15 11:00:00', operator: '张明' }],
+      invoice: { invoiceAttr: '增值税专用发票', invoiceType: '公司', invoiceTitle: '辽宁某某商贸有限公司' },
+      contracts: [{ contractNo: 'HT20260001', signTime: '2026-01-15', expireTime: '2027-01-14', merchant: '沈阳大东生鲜配送中心', hasPurchase: '是', hasPurchaseAuth: '是', hasNewPurchaseAuth: '是', isSued: '否', status: '生效中', updatedBy: '李娜', updatedTime: '2026-09-20 14:00:00' }]
+    },
+    'C002': {
+      realName: { idCode: '210103198505055678', type: '个体工商户', name: '沈阳某某生鲜超市', legalPerson: '李秀兰', legalPersonIdCard: '210103198505055678', realNameCheck: '信息一致' },
+      basic: { custCode: 'KH20260002', custName: '沈阳某某生鲜超市', custShort: '沈阳生鲜', owner: '李娜', phone: '139****5678', email: 'syfresh@example.com', developDept: '沈阳开拓二部', custChannel: '线下渠道', custCategory: 'B类客户', custArea: '沈阳-铁西区' },
+      receiver: { receiver: '李秀兰', receiverPhone: '139****5678', receiverArea: '沈阳-铁西区', receiverAddr: '沈阳市铁西区建设西路88号' },
+      other: { salesman1: '李娜', salesman2: '张明', salesman3: '', remark: '社区生鲜门店' },
+      contactAddr: { area: '沈阳-铁西区', address: '沈阳市铁西区建设西路88号' },
+      billAddr: { area: '沈阳-铁西区', address: '沈阳市铁西区建设西路88号' },
+      accounts: [{ bankCard: '6228 4800 2345 6789 012', bankName: '中国农业银行沈阳铁西支行', cardHolder: '李秀兰', operateTime: '2026-02-10 09:30:00', operator: '李娜' }],
+      invoice: { invoiceAttr: '增值税普通发票', invoiceType: '个人', invoiceTitle: '沈阳某某生鲜超市' },
+      contracts: [{ contractNo: 'HT20260002', signTime: '2026-02-10', expireTime: '2027-02-09', merchant: '沈阳铁西果蔬批发部', hasPurchase: '是', hasPurchaseAuth: '是', hasNewPurchaseAuth: '否', isSued: '否', status: '生效中', updatedBy: '张明', updatedTime: '2026-09-22 11:00:00' }]
+    },
+    'C003': {
+      realName: { idCode: '210104198003156234', type: '企业', name: '丹东某某水产加工厂', legalPerson: '陈志强', legalPersonIdCard: '210104198003156234', realNameCheck: '信息一致' },
+      basic: { custCode: 'KH20260003', custName: '丹东某某水产加工厂', custShort: '丹东水产', owner: '王强', phone: '137****9012', email: 'ddseafood@example.com', developDept: '丹东开拓一部', custChannel: '线下渠道', custCategory: 'A类客户', custArea: '丹东-振兴区' },
+      receiver: { receiver: '陈志强', receiverPhone: '137****9012', receiverArea: '丹东-振兴区', receiverAddr: '丹东市振兴区锦山大街66号' },
+      other: { salesman1: '王强', salesman2: '', salesman3: '', remark: '水产加工大户' },
+      contactAddr: { area: '丹东-振兴区', address: '丹东市振兴区锦山大街66号' },
+      billAddr: { area: '丹东-振兴区', address: '丹东市振兴区锦山大街66号' },
+      accounts: [{ bankCard: '6217 0020 3456 7890 123', bankName: '中国建设银行丹东振兴支行', cardHolder: '丹东某某水产加工厂', operateTime: '2026-01-20 14:30:00', operator: '王强' }],
+      invoice: { invoiceAttr: '增值税专用发票', invoiceType: '公司', invoiceTitle: '丹东某某水产加工厂' },
+      contracts: [{ contractNo: 'HT20260003', signTime: '2026-01-20', expireTime: '2027-01-19', merchant: '丹东振兴水产批发部', hasPurchase: '是', hasPurchaseAuth: '是', hasNewPurchaseAuth: '是', isSued: '否', status: '生效中', updatedBy: '王强', updatedTime: '2026-09-18 16:30:00' }]
+    },
+    'C004': {
+      realName: { idCode: '210105197811207890', type: '企业', name: '盘锦某某米业', legalPerson: '赵国华', legalPersonIdCard: '210105197811207890', realNameCheck: '信息不一致' },
+      basic: { custCode: 'KH20260004', custName: '盘锦某某米业', custShort: '盘锦米业', owner: '赵磊', phone: '136****3456', email: 'pjrice@example.com', developDept: '盘锦开拓一部', custChannel: '线上渠道', custCategory: 'A类客户', custArea: '盘锦-兴隆台区' },
+      receiver: { receiver: '赵国华', receiverPhone: '136****3456', receiverArea: '盘锦-兴隆台区', receiverAddr: '盘锦市兴隆台区石油大街158号' },
+      other: { salesman1: '赵磊', salesman2: '李娜', salesman3: '', remark: '额度占用较高，需关注' },
+      contactAddr: { area: '盘锦-兴隆台区', address: '盘锦市兴隆台区石油大街158号' },
+      billAddr: { area: '盘锦-兴隆台区', address: '盘锦市兴隆台区石油大街158号' },
+      accounts: [{ bankCard: '6225 8800 4567 8901 234', bankName: '招商银行盘锦兴隆台支行', cardHolder: '盘锦某某米业', operateTime: '2026-03-05 11:30:00', operator: '赵磊' }],
+      invoice: { invoiceAttr: '增值税专用发票', invoiceType: '公司', invoiceTitle: '盘锦某某米业' },
+      contracts: [{ contractNo: 'HT20260004', signTime: '2026-03-05', expireTime: '2027-03-04', merchant: '盘锦兴隆台粮油配送站', hasPurchase: '是', hasPurchaseAuth: '否', hasNewPurchaseAuth: '否', isSued: '否', status: '生效中', updatedBy: '李娜', updatedTime: '2026-09-25 09:30:00' }]
+    },
+    'C005': {
+      realName: { idCode: '210102199503031234', type: '个人', name: '刘某某', legalPerson: '', legalPersonIdCard: '', realNameCheck: '信息一致' },
+      basic: { custCode: 'KH20260005', custName: '刘某某', custShort: '刘某', owner: '张明', phone: '135****5555', email: 'liumou@example.com', developDept: '沈阳开拓一部', custChannel: '线上渠道', custCategory: 'C类客户', custArea: '沈阳-沈河区' },
+      receiver: { receiver: '刘某某', receiverPhone: '135****5555', receiverArea: '沈阳-沈河区', receiverAddr: '沈阳市沈河区市府大路30号' },
+      other: { salesman1: '张明', salesman2: '', salesman3: '', remark: '个人小额客户' },
+      contactAddr: { area: '沈阳-沈河区', address: '沈阳市沈河区市府大路30号' },
+      billAddr: { area: '沈阳-沈河区', address: '沈阳市沈河区市府大路30号' },
+      accounts: [{ bankCard: '6228 4800 5678 9012 345', bankName: '中国农业银行沈阳沈河支行', cardHolder: '刘某某', operateTime: '2026-04-12 16:45:00', operator: '张明' }],
+      invoice: { invoiceAttr: '增值税普通发票', invoiceType: '个人', invoiceTitle: '刘某某' },
+      contracts: [{ contractNo: 'HT20260005', signTime: '2026-04-12', expireTime: '2027-04-11', merchant: '沈阳沈河社区团购点', hasPurchase: '是', hasPurchaseAuth: '是', hasNewPurchaseAuth: '否', isSued: '否', status: '生效中', updatedBy: '张明', updatedTime: '2026-09-10 10:00:00' }]
+    },
+    'C006': {
+      realName: { idCode: '210106197908014567', type: '企业', name: '丹东某某物流公司', legalPerson: '孙伟', legalPersonIdCard: '210106197908014567', realNameCheck: '信息一致' },
+      basic: { custCode: 'KH20260006', custName: '丹东某某物流公司', custShort: '丹东物流', owner: '王强', phone: '134****6666', email: 'ddlogistics@example.com', developDept: '丹东开拓二部', custChannel: '线下渠道', custCategory: 'B类客户', custArea: '丹东-元宝区' },
+      receiver: { receiver: '孙伟', receiverPhone: '134****6666', receiverArea: '丹东-元宝区', receiverAddr: '丹东市元宝区金山大街20号' },
+      other: { salesman1: '王强', salesman2: '', salesman3: '', remark: '信控冻结，已暂停挂账' },
+      contactAddr: { area: '丹东-元宝区', address: '丹东市元宝区金山大街20号' },
+      billAddr: { area: '丹东-元宝区', address: '丹东市元宝区金山大街20号' },
+      accounts: [{ bankCard: '6217 0020 6789 0123 456', bankName: '中国建设银行丹东元宝支行', cardHolder: '丹东某某物流公司', operateTime: '2026-02-28 09:30:00', operator: '王强' }],
+      invoice: { invoiceAttr: '增值税专用发票', invoiceType: '公司', invoiceTitle: '丹东某某物流公司' },
+      contracts: [{ contractNo: 'HT20260006', signTime: '2026-02-28', expireTime: '2027-02-27', merchant: '丹东元宝果蔬配送中心', hasPurchase: '否', hasPurchaseAuth: '否', hasNewPurchaseAuth: '否', isSued: '否', status: '未生效', updatedBy: '王强', updatedTime: '2026-09-15 15:00:00' }]
+    },
+    'C007': {
+      realName: { idCode: '210108198204046789', type: '企业', name: '沈阳某某餐饮管理公司', legalPerson: '吴海涛', legalPersonIdCard: '210108198204046789', realNameCheck: '信息不一致' },
+      basic: { custCode: 'KH20260007', custName: '沈阳某某餐饮管理公司', custShort: '沈阳餐饮', owner: '张明', phone: '132****8888', email: 'sycatering@example.com', developDept: '沈阳开拓二部', custChannel: '线下渠道', custCategory: 'B类客户', custArea: '沈阳-大东区' },
+      receiver: { receiver: '吴海涛', receiverPhone: '132****8888', receiverArea: '沈阳-大东区', receiverAddr: '沈阳市大东区滂江街58号' },
+      other: { salesman1: '张明', salesman2: '', salesman3: '', remark: '欠款严重，法人失联风险' },
+      contactAddr: { area: '沈阳-大东区', address: '沈阳市大东区滂江街58号' },
+      billAddr: { area: '沈阳-大东区', address: '沈阳市大东区滂江街58号' },
+      accounts: [{ bankCard: '6225 8800 7890 1234 567', bankName: '招商银行沈阳大东支行', cardHolder: '沈阳某某餐饮管理公司', operateTime: '2026-03-18 15:00:00', operator: '张明' }],
+      invoice: { invoiceAttr: '增值税专用发票', invoiceType: '公司', invoiceTitle: '沈阳某某餐饮管理公司' },
+      contracts: [{ contractNo: 'HT20260007', signTime: '2026-03-18', expireTime: '2027-03-17', merchant: '沈阳大东生鲜配送中心', hasPurchase: '是', hasPurchaseAuth: '否', hasNewPurchaseAuth: '否', isSued: '是', status: '生效中', updatedBy: '张明', updatedTime: '2026-09-26 14:30:00' }]
+    },
+    'C008': {
+      realName: { idCode: '210109198606067890', type: '个体工商户', name: '丹东某某建材店', legalPerson: '郑丽华', legalPersonIdCard: '210109198606067890', realNameCheck: '信息一致' },
+      basic: { custCode: 'KH20260008', custName: '丹东某某建材店', custShort: '丹东建材', owner: '王强', phone: '131****9999', email: 'ddbuilding@example.com', developDept: '丹东开拓一部', custChannel: '线下渠道', custCategory: 'C类客户', custArea: '丹东-振兴区' },
+      receiver: { receiver: '郑丽华', receiverPhone: '131****9999', receiverArea: '丹东-振兴区', receiverAddr: '丹东市振兴区振八街12号' },
+      other: { salesman1: '王强', salesman2: '', salesman3: '', remark: '小额建材零售' },
+      contactAddr: { area: '丹东-振兴区', address: '丹东市振兴区振八街12号' },
+      billAddr: { area: '丹东-振兴区', address: '丹东市振兴区振八街12号' },
+      accounts: [{ bankCard: '6228 4800 8901 2345 678', bankName: '中国农业银行丹东振兴支行', cardHolder: '郑丽华', operateTime: '2026-05-08 10:30:00', operator: '王强' }],
+      invoice: { invoiceAttr: '增值税普通发票', invoiceType: '个体工商户', invoiceTitle: '丹东某某建材店' },
+      contracts: [{ contractNo: 'HT20260008', signTime: '2026-05-08', expireTime: '2027-05-07', merchant: '丹东振兴水产批发部', hasPurchase: '是', hasPurchaseAuth: '是', hasNewPurchaseAuth: '否', isSued: '否', status: '生效中', updatedBy: '王强', updatedTime: '2026-09-12 10:00:00' }]
+    },
+    'C009': {
+      realName: { idCode: '210107198503035678', type: '个体工商户', name: '盘锦某某水产店', legalPerson: '周明', legalPersonIdCard: '210107198503035678', realNameCheck: '信息一致' },
+      basic: { custCode: 'KH20260009', custName: '盘锦某某水产店', custShort: '盘锦水产', owner: '赵磊', phone: '133****7777', email: 'pjseafood@example.com', developDept: '盘锦开拓一部', custChannel: '线上渠道', custCategory: 'C类客户', custArea: '盘锦-大洼区' },
+      receiver: { receiver: '周明', receiverPhone: '133****7777', receiverArea: '盘锦-大洼区', receiverAddr: '盘锦市大洼区向海大道99号' },
+      other: { salesman1: '赵磊', salesman2: '', salesman3: '', remark: '新签客户' },
+      contactAddr: { area: '盘锦-大洼区', address: '盘锦市大洼区向海大道99号' },
+      billAddr: { area: '盘锦-大洼区', address: '盘锦市大洼区向海大道99号' },
+      accounts: [{ bankCard: '6222 0200 9012 3456 789', bankName: '中国工商银行盘锦大洼支行', cardHolder: '周明', operateTime: '2026-06-01 09:30:00', operator: '赵磊' }],
+      invoice: { invoiceAttr: '增值税普通发票', invoiceType: '个体工商户', invoiceTitle: '盘锦某某水产店' },
+      contracts: [{ contractNo: 'HT20260009', signTime: '2026-06-01', expireTime: '2027-05-31', merchant: '盘锦大洼生鲜直供点', hasPurchase: '是', hasPurchaseAuth: '是', hasNewPurchaseAuth: '否', isSued: '否', status: '生效中', updatedBy: '赵磊', updatedTime: '2026-09-08 09:00:00' }]
+    },
+    'C010': {
+      realName: { idCode: '210110198707078901', type: '企业', name: '沈阳某某机电设备公司', legalPerson: '钱伟', legalPersonIdCard: '210110198707078901', realNameCheck: '信息一致' },
+      basic: { custCode: 'KH20260010', custName: '沈阳某某机电设备公司', custShort: '沈阳机电', owner: '李娜', phone: '130****0000', email: 'syeme@example.com', developDept: '沈阳开拓一部', custChannel: '线下渠道', custCategory: 'A类客户', custArea: '沈阳-铁西区' },
+      receiver: { receiver: '钱伟', receiverPhone: '130****0000', receiverArea: '沈阳-铁西区', receiverAddr: '沈阳市铁西区北二中路42号' },
+      other: { salesman1: '李娜', salesman2: '张明', salesman3: '', remark: '机电设备供应' },
+      contactAddr: { area: '沈阳-铁西区', address: '沈阳市铁西区北二中路42号' },
+      billAddr: { area: '沈阳-铁西区', address: '沈阳市铁西区北二中路42号' },
+      accounts: [{ bankCard: '6217 0020 0123 4567 890', bankName: '中国建设银行沈阳铁西支行', cardHolder: '沈阳某某机电设备公司', operateTime: '2026-02-15 13:30:00', operator: '张明' }],
+      invoice: { invoiceAttr: '增值税专用发票', invoiceType: '公司', invoiceTitle: '沈阳某某机电设备公司' },
+      contracts: [{ contractNo: 'HT20260010', signTime: '2026-02-15', expireTime: '2027-02-14', merchant: '沈阳铁西果蔬批发部', hasPurchase: '是', hasPurchaseAuth: '是', hasNewPurchaseAuth: '是', isSued: '否', status: '生效中', updatedBy: '李娜', updatedTime: '2026-09-21 14:00:00' }]
+    }
+  },
+
+  // 合同管理（独立数据源，便于列表展示与到期监控）
+  // 到期时间基于当前日期 2026-10-08 分层：已过期 / 7天内 / 15天内 / 30天内 / 正常
+  contracts: [
+    { contractNo: 'HT20260001', custCode: 'KH20260001', custName: '辽宁某某商贸有限公司', custShort: '辽宁商贸', custType: '企业', xinKongService: '沈阳信控', merchant: '沈阳大东生鲜配送中心', signTime: '2026-01-15', expireTime: '2026-10-12', hasPurchase: '是', hasPurchaseAuth: '是', hasNewPurchaseAuth: '是', isSued: '否', status: '生效中', updatedBy: '李娜', updatedTime: '2026-09-20 14:00:00', detail: { signMerchants: '(A) 沈阳大东生鲜配送中心', purchaser: '王晓龙', purchaserId: '210102198501012345', caseAmount: 0, caseRemark: '-', attachments: [{ name: '辽宁商贸采购合同.pdf' }] } },
+    { contractNo: 'HT20260002', custCode: 'KH20260002', custName: '沈阳某某生鲜超市', custShort: '沈阳生鲜', custType: '个体工商户', xinKongService: '沈阳信控', merchant: '沈阳铁西果蔬批发部', signTime: '2026-02-10', expireTime: '2026-10-20', hasPurchase: '是', hasPurchaseAuth: '是', hasNewPurchaseAuth: '否', isSued: '否', status: '生效中', updatedBy: '张明', updatedTime: '2026-09-22 11:00:00', detail: { signMerchants: '(A) 沈阳铁西果蔬批发部', purchaser: '李建华', purchaserId: '210103198607083456', caseAmount: 0, caseRemark: '-', attachments: [{ name: '沈阳生鲜采购合同.pdf' }] } },
+    { contractNo: 'HT20260003', custCode: 'KH20260003', custName: '丹东某某水产加工厂', custShort: '丹东水产', custType: '企业', xinKongService: '丹东信控', merchant: '丹东振兴水产批发部', signTime: '2026-01-20', expireTime: '2026-10-30', hasPurchase: '是', hasPurchaseAuth: '是', hasNewPurchaseAuth: '是', isSued: '否', status: '生效中', updatedBy: '王强', updatedTime: '2026-09-18 16:30:00', detail: { signMerchants: '(A) 丹东振兴水产批发部', purchaser: '赵强', purchaserId: '210602198902115678', caseAmount: 0, caseRemark: '-', attachments: [{ name: '丹东水产采购合同.pdf' }] } },
+    { contractNo: 'HT20260004', custCode: 'KH20260004', custName: '盘锦某某米业', custShort: '盘锦米业', custType: '企业', xinKongService: '盘锦信控', merchant: '盘锦兴隆台粮油配送站', signTime: '2026-03-05', expireTime: '2026-11-05', hasPurchase: '是', hasPurchaseAuth: '否', hasNewPurchaseAuth: '否', isSued: '否', status: '生效中', updatedBy: '李娜', updatedTime: '2026-09-25 09:30:00', detail: { signMerchants: '(A) 盘锦兴隆台粮油配送站', purchaser: '孙伟', purchaserId: '211102199003047890', caseAmount: 0, caseRemark: '-', attachments: [{ name: '盘锦米业采购合同.pdf' }] } },
+    { contractNo: 'HT20260005', custCode: 'KH20260005', custName: '刘某某', custShort: '刘某', custType: '个人', xinKongService: '沈阳信控', merchant: '沈阳沈河社区团购点', signTime: '2026-04-12', expireTime: '2027-04-11', hasPurchase: '是', hasPurchaseAuth: '是', hasNewPurchaseAuth: '否', isSued: '否', status: '生效中', updatedBy: '张明', updatedTime: '2026-09-10 10:00:00', detail: { signMerchants: '(A) 沈阳沈河社区团购点', purchaser: '刘某某', purchaserId: '210104199504123456', caseAmount: 0, caseRemark: '-', attachments: [{ name: '刘某采购合同.pdf' }] } },
+    { contractNo: 'HT20260006', custCode: 'KH20260006', custName: '丹东某某物流公司', custShort: '丹东物流', custType: '企业', xinKongService: '丹东信控', merchant: '丹东元宝果蔬配送中心', signTime: '2026-02-28', expireTime: '2026-09-15', hasPurchase: '否', hasPurchaseAuth: '否', hasNewPurchaseAuth: '否', isSued: '否', status: '已过期', updatedBy: '王强', updatedTime: '2026-09-15 15:00:00', detail: { signMerchants: '(A) 丹东元宝果蔬配送中心', purchaser: '-', purchaserId: '-', caseAmount: 0, caseRemark: '合同已过期，待续签', attachments: [{ name: '丹东物流采购合同.pdf' }] } },
+    { contractNo: 'HT20260007', custCode: 'KH20260007', custName: '沈阳某某餐饮管理公司', custShort: '沈阳餐饮', custType: '企业', xinKongService: '沈阳信控', merchant: '沈阳大东生鲜配送中心', signTime: '2026-03-18', expireTime: '2027-03-17', hasPurchase: '是', hasPurchaseAuth: '否', hasNewPurchaseAuth: '否', isSued: '是', status: '生效中', updatedBy: '张明', updatedTime: '2026-09-26 14:30:00', detail: { signMerchants: '(A) 沈阳大东生鲜配送中心', purchaser: '周涛', purchaserId: '210102199002015678', caseAmount: 280000, caseRemark: '已起诉，案件处理中', attachments: [{ name: '沈阳餐饮采购合同.pdf' }] } },
+    { contractNo: 'HT20260008', custCode: 'KH20260008', custName: '丹东某某建材店', custShort: '丹东建材', custType: '个体工商户', xinKongService: '丹东信控', merchant: '丹东振兴水产批发部', signTime: '2026-05-08', expireTime: '2027-05-07', hasPurchase: '是', hasPurchaseAuth: '是', hasNewPurchaseAuth: '否', isSued: '否', status: '生效中', updatedBy: '王强', updatedTime: '2026-09-12 10:00:00', detail: { signMerchants: '(A) 丹东振兴水产批发部', purchaser: '吴明', purchaserId: '210602199106073456', caseAmount: 0, caseRemark: '-', attachments: [{ name: '丹东建材采购合同.pdf' }] } },
+    { contractNo: 'HT20260009', custCode: 'KH20260009', custName: '盘锦某某水产店', custShort: '盘锦水产', custType: '个体工商户', xinKongService: '盘锦信控', merchant: '盘锦大洼生鲜直供点', signTime: '2026-06-01', expireTime: '2027-05-31', hasPurchase: '是', hasPurchaseAuth: '是', hasNewPurchaseAuth: '否', isSued: '否', status: '生效中', updatedBy: '赵磊', updatedTime: '2026-09-08 09:00:00', detail: { signMerchants: '(A) 盘锦大洼生鲜直供点', purchaser: '郑丽', purchaserId: '211102199308095678', caseAmount: 0, caseRemark: '-', attachments: [{ name: '盘锦水产采购合同.pdf' }] } },
+    { contractNo: 'HT20260010', custCode: 'KH20260010', custName: '沈阳某某机电设备公司', custShort: '沈阳机电', custType: '企业', xinKongService: '沈阳信控', merchant: '沈阳铁西果蔬批发部', signTime: '2026-02-15', expireTime: '2027-02-14', hasPurchase: '是', hasPurchaseAuth: '是', hasNewPurchaseAuth: '是', isSued: '否', status: '生效中', updatedBy: '李娜', updatedTime: '2026-09-21 14:00:00', detail: { signMerchants: '(A) 沈阳铁西果蔬批发部', purchaser: '黄敏', purchaserId: '210103199012147890', caseAmount: 0, caseRemark: '-', attachments: [{ name: '沈阳机电采购合同.pdf' }] } }
+  ],
+
+  // 信控详情（信控详情弹窗）- 同一客户可能在多个信控服务下有记录，故为数组
+  xinKongDetails: {
+    'C001': [
+      { serviceId: 'SY001', serviceName: '沈阳信控', custShort: '辽宁商贸', custType: '企业', debtAmount: 0, baseLimit: 500000, salesGuarantee: 200000, storeManagerGuarantee: 50000, usedLimit: 320000, remainLimit: 280000, tempLimit: 100000, accountDays: 30, repayDays: 15, overdueDays: 0, remainDays: 15, currentStatus: '正常', frozenAccount: '否' },
+      { serviceId: 'DD001', serviceName: '丹东信控', custShort: '辽宁商贸', custType: '企业', debtAmount: 30000, baseLimit: 300000, salesGuarantee: 100000, storeManagerGuarantee: 30000, usedLimit: 250000, remainLimit: 80000, tempLimit: 50000, accountDays: 45, repayDays: 20, overdueDays: 5, remainDays: 15, currentStatus: '逾期', frozenAccount: '否' }
+    ],
+    'C002': [
+      { serviceId: 'SY002', serviceName: '沈阳信控', custShort: '沈阳生鲜', custType: '个体工商户', debtAmount: 50000, baseLimit: 200000, salesGuarantee: 80000, storeManagerGuarantee: 20000, usedLimit: 180000, remainLimit: 20000, tempLimit: 0, accountDays: 30, repayDays: 20, overdueDays: 10, remainDays: 10, currentStatus: '逾期', frozenAccount: '否' },
+      { serviceId: 'PJ003', serviceName: '盘锦信控', custShort: '沈阳生鲜', custType: '个体工商户', debtAmount: 0, baseLimit: 100000, salesGuarantee: 30000, storeManagerGuarantee: 10000, usedLimit: 60000, remainLimit: 40000, tempLimit: 0, accountDays: 20, repayDays: 12, overdueDays: 0, remainDays: 8, currentStatus: '正常', frozenAccount: '否' }
+    ],
+    'C003': [
+      { serviceId: 'DD001', serviceName: '丹东信控', custShort: '丹东水产', custType: '企业', debtAmount: 0, baseLimit: 800000, salesGuarantee: 300000, storeManagerGuarantee: 80000, usedLimit: 450000, remainLimit: 450000, tempLimit: 100000, accountDays: 45, repayDays: 20, overdueDays: 0, remainDays: 25, currentStatus: '正常', frozenAccount: '否' },
+      { serviceId: 'SY006', serviceName: '沈阳信控', custShort: '丹东水产', custType: '企业', debtAmount: 0, baseLimit: 400000, salesGuarantee: 150000, storeManagerGuarantee: 40000, usedLimit: 200000, remainLimit: 200000, tempLimit: 50000, accountDays: 30, repayDays: 15, overdueDays: 0, remainDays: 15, currentStatus: '正常', frozenAccount: '否' }
+    ],
+    'C004': [
+      { serviceId: 'PJ001', serviceName: '盘锦信控', custShort: '盘锦米业', custType: '企业', debtAmount: 120000, baseLimit: 1000000, salesGuarantee: 400000, storeManagerGuarantee: 100000, usedLimit: 1300000, remainLimit: -100000, tempLimit: 200000, accountDays: 60, repayDays: 30, overdueDays: 15, remainDays: 15, currentStatus: '逾期', frozenAccount: '否' },
+      { serviceId: 'SY007', serviceName: '沈阳信控', custShort: '盘锦米业', custType: '企业', debtAmount: 0, baseLimit: 500000, salesGuarantee: 200000, storeManagerGuarantee: 50000, usedLimit: 180000, remainLimit: 320000, tempLimit: 80000, accountDays: 30, repayDays: 15, overdueDays: 0, remainDays: 15, currentStatus: '正常', frozenAccount: '否' }
+    ],
+    'C005': [
+      { serviceId: 'SY003', serviceName: '沈阳信控', custShort: '刘某', custType: '个人', debtAmount: 0, baseLimit: 50000, salesGuarantee: 0, storeManagerGuarantee: 0, usedLimit: 30000, remainLimit: 20000, tempLimit: 0, accountDays: 15, repayDays: 10, overdueDays: 0, remainDays: 5, currentStatus: '正常', frozenAccount: '否' },
+      { serviceId: 'DD004', serviceName: '丹东信控', custShort: '刘某', custType: '个人', debtAmount: 0, baseLimit: 30000, salesGuarantee: 0, storeManagerGuarantee: 0, usedLimit: 10000, remainLimit: 20000, tempLimit: 0, accountDays: 15, repayDays: 10, overdueDays: 0, remainDays: 10, currentStatus: '正常', frozenAccount: '否' }
+    ],
+    'C006': [
+      { serviceId: 'DD002', serviceName: '丹东信控', custShort: '丹东物流', custType: '企业', debtAmount: 0, baseLimit: 600000, salesGuarantee: 0, storeManagerGuarantee: 0, usedLimit: 0, remainLimit: 600000, tempLimit: 0, accountDays: 45, repayDays: 0, overdueDays: 0, remainDays: 45, currentStatus: '冻结', frozenAccount: '是' },
+      { serviceId: 'SY008', serviceName: '沈阳信控', custShort: '丹东物流', custType: '企业', debtAmount: 0, baseLimit: 200000, salesGuarantee: 0, storeManagerGuarantee: 0, usedLimit: 0, remainLimit: 200000, tempLimit: 0, accountDays: 30, repayDays: 0, overdueDays: 0, remainDays: 30, currentStatus: '冻结', frozenAccount: '是' }
+    ],
+    'C007': [
+      { serviceId: 'SY004', serviceName: '沈阳信控', custShort: '沈阳餐饮', custType: '企业', debtAmount: 280000, baseLimit: 300000, salesGuarantee: 150000, storeManagerGuarantee: 60000, usedLimit: 300000, remainLimit: 0, tempLimit: 0, accountDays: 30, repayDays: 30, overdueDays: 20, remainDays: 0, currentStatus: '冻结', frozenAccount: '是' },
+      { serviceId: 'DD005', serviceName: '丹东信控', custShort: '沈阳餐饮', custType: '企业', debtAmount: 50000, baseLimit: 150000, salesGuarantee: 80000, storeManagerGuarantee: 20000, usedLimit: 150000, remainLimit: 0, tempLimit: 0, accountDays: 30, repayDays: 20, overdueDays: 12, remainDays: 0, currentStatus: '冻结', frozenAccount: '是' }
+    ],
+    'C008': [
+      { serviceId: 'DD003', serviceName: '丹东信控', custShort: '丹东建材', custType: '个体工商户', debtAmount: 0, baseLimit: 100000, salesGuarantee: 40000, storeManagerGuarantee: 10000, usedLimit: 45000, remainLimit: 75000, tempLimit: 20000, accountDays: 20, repayDays: 12, overdueDays: 0, remainDays: 8, currentStatus: '正常', frozenAccount: '否' },
+      { serviceId: 'PJ004', serviceName: '盘锦信控', custShort: '丹东建材', custType: '个体工商户', debtAmount: 0, baseLimit: 50000, salesGuarantee: 10000, storeManagerGuarantee: 5000, usedLimit: 20000, remainLimit: 30000, tempLimit: 10000, accountDays: 15, repayDays: 10, overdueDays: 0, remainDays: 10, currentStatus: '正常', frozenAccount: '否' }
+    ],
+    'C009': [
+      { serviceId: 'PJ002', serviceName: '盘锦信控', custShort: '盘锦水产', custType: '个体工商户', debtAmount: 0, baseLimit: 80000, salesGuarantee: 0, storeManagerGuarantee: 0, usedLimit: 0, remainLimit: 80000, tempLimit: 0, accountDays: 15, repayDays: 0, overdueDays: 0, remainDays: 15, currentStatus: '正常', frozenAccount: '否' },
+      { serviceId: 'SY009', serviceName: '沈阳信控', custShort: '盘锦水产', custType: '个体工商户', debtAmount: 0, baseLimit: 40000, salesGuarantee: 0, storeManagerGuarantee: 0, usedLimit: 0, remainLimit: 40000, tempLimit: 0, accountDays: 15, repayDays: 0, overdueDays: 0, remainDays: 15, currentStatus: '正常', frozenAccount: '否' }
+    ],
+    'C010': [
+      { serviceId: 'SY005', serviceName: '沈阳信控', custShort: '沈阳机电', custType: '企业', debtAmount: 0, baseLimit: 400000, salesGuarantee: 120000, storeManagerGuarantee: 30000, usedLimit: 150000, remainLimit: 300000, tempLimit: 50000, accountDays: 30, repayDays: 18, overdueDays: 0, remainDays: 12, currentStatus: '正常', frozenAccount: '否' },
+      { serviceId: 'DD006', serviceName: '丹东信控', custShort: '沈阳机电', custType: '企业', debtAmount: 0, baseLimit: 200000, salesGuarantee: 60000, storeManagerGuarantee: 20000, usedLimit: 80000, remainLimit: 120000, tempLimit: 30000, accountDays: 30, repayDays: 15, overdueDays: 0, remainDays: 15, currentStatus: '正常', frozenAccount: '否' }
+    ]
+  },
+
+  // 商户详情（商户详情弹窗）- 同一客户可能关联多个商户，故为数组
+  merchantDetails: {
+    'C001': [
+      { merchantName: '沈阳大东生鲜配送中心', custShort: '辽宁商贸', custType: '企业', bindXinKong: '沈阳信控', orderCount: 12, debtAmount: 0, salesGuarantee: 200000, storeManagerGuarantee: 50000, accountDays: 30, repayDays: 15, overdueDays: 0, remainDays: 15 },
+      { merchantName: '沈阳铁西果蔬批发部', custShort: '辽宁商贸', custType: '企业', bindXinKong: '沈阳信控', orderCount: 5, debtAmount: 0, salesGuarantee: 80000, storeManagerGuarantee: 20000, accountDays: 30, repayDays: 15, overdueDays: 0, remainDays: 15 }
+    ],
+    'C002': [
+      { merchantName: '沈阳铁西果蔬批发部', custShort: '沈阳生鲜', custType: '个体工商户', bindXinKong: '沈阳信控', orderCount: 8, debtAmount: 50000, salesGuarantee: 80000, storeManagerGuarantee: 20000, accountDays: 30, repayDays: 20, overdueDays: 10, remainDays: 10 },
+      { merchantName: '沈阳沈河社区团购点', custShort: '沈阳生鲜', custType: '个体工商户', bindXinKong: '沈阳信控', orderCount: 3, debtAmount: 0, salesGuarantee: 20000, storeManagerGuarantee: 5000, accountDays: 15, repayDays: 10, overdueDays: 0, remainDays: 10 }
+    ],
+    'C003': [
+      { merchantName: '丹东振兴水产批发部', custShort: '丹东水产', custType: '企业', bindXinKong: '丹东信控', orderCount: 15, debtAmount: 0, salesGuarantee: 300000, storeManagerGuarantee: 80000, accountDays: 45, repayDays: 20, overdueDays: 0, remainDays: 25 },
+      { merchantName: '丹东元宝果蔬配送中心', custShort: '丹东水产', custType: '企业', bindXinKong: '丹东信控', orderCount: 6, debtAmount: 0, salesGuarantee: 100000, storeManagerGuarantee: 30000, accountDays: 30, repayDays: 15, overdueDays: 0, remainDays: 15 }
+    ],
+    'C004': [
+      { merchantName: '盘锦兴隆台粮油配送站', custShort: '盘锦米业', custType: '企业', bindXinKong: '盘锦信控', orderCount: 20, debtAmount: 120000, salesGuarantee: 400000, storeManagerGuarantee: 100000, accountDays: 60, repayDays: 30, overdueDays: 15, remainDays: 15 },
+      { merchantName: '盘锦大洼生鲜直供点', custShort: '盘锦米业', custType: '企业', bindXinKong: '盘锦信控', orderCount: 8, debtAmount: 0, salesGuarantee: 100000, storeManagerGuarantee: 20000, accountDays: 30, repayDays: 15, overdueDays: 0, remainDays: 15 }
+    ],
+    'C005': [
+      { merchantName: '沈阳沈河社区团购点', custShort: '刘某', custType: '个人', bindXinKong: '沈阳信控', orderCount: 3, debtAmount: 0, salesGuarantee: 0, storeManagerGuarantee: 0, accountDays: 15, repayDays: 10, overdueDays: 0, remainDays: 5 },
+      { merchantName: '沈阳铁西果蔬批发部', custShort: '刘某', custType: '个人', bindXinKong: '沈阳信控', orderCount: 1, debtAmount: 0, salesGuarantee: 0, storeManagerGuarantee: 0, accountDays: 15, repayDays: 10, overdueDays: 0, remainDays: 10 }
+    ],
+    'C006': [
+      { merchantName: '丹东元宝果蔬配送中心', custShort: '丹东物流', custType: '企业', bindXinKong: '丹东信控', orderCount: 0, debtAmount: 0, salesGuarantee: 0, storeManagerGuarantee: 0, accountDays: 45, repayDays: 0, overdueDays: 0, remainDays: 45 },
+      { merchantName: '丹东振兴水产批发部', custShort: '丹东物流', custType: '企业', bindXinKong: '丹东信控', orderCount: 0, debtAmount: 0, salesGuarantee: 0, storeManagerGuarantee: 0, accountDays: 30, repayDays: 0, overdueDays: 0, remainDays: 30 }
+    ],
+    'C007': [
+      { merchantName: '沈阳大东生鲜配送中心', custShort: '沈阳餐饮', custType: '企业', bindXinKong: '沈阳信控', orderCount: 6, debtAmount: 280000, salesGuarantee: 150000, storeManagerGuarantee: 60000, accountDays: 30, repayDays: 30, overdueDays: 20, remainDays: 0 },
+      { merchantName: '沈阳铁西果蔬批发部', custShort: '沈阳餐饮', custType: '企业', bindXinKong: '沈阳信控', orderCount: 2, debtAmount: 30000, salesGuarantee: 50000, storeManagerGuarantee: 10000, accountDays: 30, repayDays: 20, overdueDays: 10, remainDays: 0 }
+    ],
+    'C008': [
+      { merchantName: '丹东振兴水产批发部', custShort: '丹东建材', custType: '个体工商户', bindXinKong: '丹东信控', orderCount: 4, debtAmount: 0, salesGuarantee: 40000, storeManagerGuarantee: 10000, accountDays: 20, repayDays: 12, overdueDays: 0, remainDays: 8 },
+      { merchantName: '丹东元宝果蔬配送中心', custShort: '丹东建材', custType: '个体工商户', bindXinKong: '丹东信控', orderCount: 2, debtAmount: 0, salesGuarantee: 10000, storeManagerGuarantee: 5000, accountDays: 15, repayDays: 10, overdueDays: 0, remainDays: 10 }
+    ],
+    'C009': [
+      { merchantName: '盘锦大洼生鲜直供点', custShort: '盘锦水产', custType: '个体工商户', bindXinKong: '盘锦信控', orderCount: 2, debtAmount: 0, salesGuarantee: 0, storeManagerGuarantee: 0, accountDays: 15, repayDays: 0, overdueDays: 0, remainDays: 15 },
+      { merchantName: '盘锦兴隆台粮油配送站', custShort: '盘锦水产', custType: '个体工商户', bindXinKong: '盘锦信控', orderCount: 1, debtAmount: 0, salesGuarantee: 0, storeManagerGuarantee: 0, accountDays: 15, repayDays: 0, overdueDays: 0, remainDays: 15 }
+    ],
+    'C010': [
+      { merchantName: '沈阳铁西果蔬批发部', custShort: '沈阳机电', custType: '企业', bindXinKong: '沈阳信控', orderCount: 10, debtAmount: 0, salesGuarantee: 120000, storeManagerGuarantee: 30000, accountDays: 30, repayDays: 18, overdueDays: 0, remainDays: 12 },
+      { merchantName: '沈阳大东生鲜配送中心', custShort: '沈阳机电', custType: '企业', bindXinKong: '沈阳信控', orderCount: 4, debtAmount: 0, salesGuarantee: 50000, storeManagerGuarantee: 10000, accountDays: 30, repayDays: 15, overdueDays: 0, remainDays: 15 }
+    ]
+  },
+
+  // 数据看板 - KPI数据
+  dashboard: {
+    kpiCards: [
+      { title: '今日拦截次数', value: 3, subtitle: '恶劣级 · 实时', trend: '+2' },
+      { title: '今日风险提示次数', value: 8, subtitle: '普通级 · 实时', trend: '+5' },
+      { title: '恶劣级客户占比', value: '37.5%', subtitle: '存量 + 新增', trend: '+2.1%' },
+      { title: '风险客户总量', value: 10, subtitle: '全区共享清单 · 点击查看', trend: '+2', click: 'riskList' },
+      { title: '超总额客户数', value: 4, subtitle: '已用 > 总额 · 点击查看', trend: '+1', click: 'overLimitList' }
+    ],
+    // 风险态势层
+    situationLayer: {
+      totalByLevel: { severe: 3, normal: 4, noRisk: 3 },
+      todayAdded: 2,
+      todayReleased: 1,
+      severeRatio: '37.5%',
+      severeRatioChange: '+2.1%'
+    },
+    // 管控执行层
+    executionLayer: {
+      interceptCount7d: [1, 0, 2, 1, 0, 3, 2],
+      interceptCount30d: 18,
+      interceptByArea: [
+        { area: '沈阳', count: 5 },
+        { area: '丹东', count: 3 },
+        { area: '盘锦', count: 2 }
+      ],
+      autoDisabledCount: 3,
+      alertCount: 45
+    },
+    // 影响闭环层
+    impactLayer: {
+      passAfterAlertRate: '62.5%',
+      interceptedOrders: 7,
+      interceptedAmount: 2300000,
+      releaseRate: '15%',
+      avgProcessDays: 12
+    },
+    // 合同到期监控层
+    contractLayer: {
+      // 到期预警统计
+      expiryStats: {
+        within7: 1,    // 7天内到期
+        within15: 1,   // 8-15天内到期
+        within30: 2,   // 16-30天内到期
+        expired: 1     // 已过期
+      },
+      // 按信控分布的到期预警数量
+      byXinKong: [
+        { service: '沈阳信控', within7: 1, within15: 1, within30: 0, expired: 0 },
+        { service: '丹东信控', within7: 0, within15: 0, within30: 1, expired: 1 },
+        { service: '盘锦信控', within7: 0, within15: 0, within30: 1, expired: 0 },
+        { service: '葫芦岛信控', within7: 0, within15: 0, within30: 0, expired: 0 }
+      ],
+      // 即将到期明细（按到期时间升序）
+      upcoming: [
+        { contractNo: 'HT20260006', custName: '丹东某某物流公司', expireTime: '2026-09-15', daysLeft: -23, xinKongService: '丹东信控' },
+        { contractNo: 'HT20260001', custName: '辽宁某某商贸有限公司', expireTime: '2026-10-12', daysLeft: 4, xinKongService: '沈阳信控' },
+        { contractNo: 'HT20260002', custName: '沈阳某某生鲜超市', expireTime: '2026-10-20', daysLeft: 12, xinKongService: '沈阳信控' },
+        { contractNo: 'HT20260003', custName: '丹东某某水产加工厂', expireTime: '2026-10-30', daysLeft: 22, xinKongService: '丹东信控' },
+        { contractNo: 'HT20260004', custName: '盘锦某某米业', expireTime: '2026-11-05', daysLeft: 28, xinKongService: '盘锦信控' }
+      ]
+    }
+  },
+
+  // 账号管理
+  accounts: [
+    { id: 1, name: '张明', role: '主管理员', phone: '138****1234', email: 'zhangming@example.com', status: 'enabled', dataScope: '全部信控区域', createdAt: '2026-09-01 10:30:00', lastLogin: '2026-09-19 08:15:00' },
+    { id: 2, name: '李娜', role: '风控专员', phone: '139****5678', email: 'lina@example.com', status: 'enabled', dataScope: '沈阳信控', createdAt: '2026-09-03 14:00:00', lastLogin: '2026-09-18 16:30:00' },
+    { id: 3, name: '王强', role: '风控专员', phone: '137****9012', email: 'wangqiang@example.com', status: 'enabled', dataScope: '丹东信控', createdAt: '2026-09-05 09:20:00', lastLogin: '2026-09-17 10:00:00' },
+    { id: 4, name: '赵磊', role: '风控专员', phone: '136****3456', email: 'zhaolei@example.com', status: 'disabled', dataScope: '盘锦信控', createdAt: '2026-09-08 11:00:00', lastLogin: '2026-09-12 09:45:00' },
+    { id: 5, name: '孙丽', role: '查看员', phone: '135****7890', email: 'sunli@example.com', status: 'enabled', dataScope: '全部信控区域', createdAt: '2026-09-10 13:00:00', lastLogin: '2026-09-16 14:20:00' }
+  ],
+
+  // 角色管理
+  roles: [
+    { id: 1, name: '主管理员', desc: '拥有全部功能权限', userCount: 1, permissions: ['全部功能', '全部数据'], status: 'enabled', createdAt: '2026-09-01 10:30:00' },
+    { id: 2, name: '风控专员', desc: '管理风险清单、查看客户数据', userCount: 3, permissions: ['客户管理', '风险清单（增删改查）', '数据看板', '我的信控'], status: 'enabled', createdAt: '2026-09-03 14:00:00' },
+    { id: 3, name: '查看员', desc: '只读查看数据看板和客户数据', userCount: 1, permissions: ['数据看板（只读）', '客户额度欠款（只读）', '风险清单（只读）'], status: 'enabled', createdAt: '2026-09-10 13:00:00' }
+  ],
+
+  // 登录日志
+  loginLogs: [
+    { id: 1, user: '张明', role: '主管理员', loginTime: '2026-09-19 08:15:00', ip: '192.168.1.100', location: '沈阳', status: '成功', browser: 'Chrome 128' },
+    { id: 2, user: '李娜', role: '风控专员', loginTime: '2026-09-18 16:30:00', ip: '192.168.1.101', location: '沈阳', status: '成功', browser: 'Chrome 128' },
+    { id: 3, user: '王强', role: '风控专员', loginTime: '2026-09-17 10:00:00', ip: '10.0.1.50', location: '丹东', status: '成功', browser: 'Edge 128' },
+    { id: 4, user: '赵磊', role: '风控专员', loginTime: '2026-09-12 09:45:00', ip: '10.0.2.80', location: '盘锦', status: '失败', browser: 'Chrome 127', failReason: '密码错误' },
+    { id: 5, user: '孙丽', role: '查看员', loginTime: '2026-09-16 14:20:00', ip: '192.168.1.105', location: '沈阳', status: '成功', browser: 'Chrome 128' },
+    { id: 6, user: '张明', role: '主管理员', loginTime: '2026-09-18 08:10:00', ip: '192.168.1.100', location: '沈阳', status: '成功', browser: 'Chrome 128' },
+    { id: 7, user: '李娜', role: '风控专员', loginTime: '2026-09-17 16:00:00', ip: '192.168.1.101', location: '沈阳', status: '成功', browser: 'Chrome 128' },
+    { id: 8, user: '王强', role: '风控专员', loginTime: '2026-09-16 09:50:00', ip: '10.0.1.50', location: '丹东', status: '成功', browser: 'Edge 128' }
+  ],
+
+  // 操作日志
+  operationLogs: [
+    { id: 1, user: '张明', role: '主管理员', action: '新增风险客户', target: '沈阳某某餐饮管理公司', detail: '风险分级：恶劣级', operateTime: '2026-09-12 14:30:00', ip: '192.168.1.100' },
+    { id: 2, user: '李娜', role: '风控专员', action: '编辑风险客户', target: '辽宁某某商贸有限公司', detail: '更新备注信息', operateTime: '2026-09-10 14:00:00', ip: '192.168.1.101' },
+    { id: 3, user: '张明', role: '主管理员', action: '解除风险', target: '盘锦某某水产店', detail: '欠款已结清，风险解除', operateTime: '2026-09-12 10:00:00', ip: '192.168.1.100' },
+    { id: 4, user: '王强', role: '风控专员', action: '导入风险客户', target: '批量导入3条', detail: '导入文件：丹东风险客户.xlsx', operateTime: '2026-09-15 10:00:00', ip: '10.0.1.50' },
+    { id: 5, user: '张明', role: '主管理员', action: '新增账号', target: '孙丽', detail: '角色：查看员', operateTime: '2026-09-10 13:00:00', ip: '192.168.1.100' },
+    { id: 6, user: '李娜', role: '风控专员', action: '编辑风险客户', target: '沈阳某某生鲜超市', detail: '更新涉及金额', operateTime: '2026-09-12 11:20:00', ip: '192.168.1.101' },
+    { id: 7, user: '张明', role: '主管理员', action: '编辑账号', target: '赵磊', detail: '停用账号', operateTime: '2026-09-08 11:00:00', ip: '192.168.1.100' },
+    { id: 8, user: '王强', role: '风控专员', action: '新增风险客户', target: '丹东某某建材店', detail: '风险分级：普通级', operateTime: '2026-09-15 10:00:00', ip: '10.0.1.50' },
+    { id: 9, user: '张明', role: '主管理员', action: '导出风险清单', target: '全部', detail: '导出10条记录', operateTime: '2026-09-16 09:00:00', ip: '192.168.1.100' },
+    { id: 10, user: '李娜', role: '风控专员', action: '新增风险客户', target: '沈阳某某机电设备公司', detail: '风险分级：普通级', operateTime: '2026-09-16 09:00:00', ip: '192.168.1.101' }
+  ]
+};
+
+// ===== CRM 端 Helpers =====
+function getRiskTag(level) {
+  const map = {
+    '恶劣': '<span class="tag tag--danger">恶劣</span>',
+    '普通': '<span class="tag tag--warning">普通</span>',
+    '无风险': '<span class="tag tag--success">无风险</span>'
+  };
+  return map[level] || level;
+}
+
+function getCustomerStatusTag(status) {
+  const map = {
+    '正常': '<span class="tag tag--success">正常</span>',
+    '逾期': '<span class="tag tag--danger">逾期</span>',
+    '冻结': '<span class="tag tag--neutral">冻结</span>'
+  };
+  return map[status] || status;
+}
+
+function getBindStatusTag(status) {
+  const map = {
+    'pending': '<span class="tag tag--warning">待确认</span>',
+    'active': '<span class="tag tag--success">已生效</span>',
+    'expired': '<span class="tag tag--danger">已过期</span>'
+  };
+  return map[status] || status;
+}
+
+function getAccountStatusTag(status) {
+  const map = {
+    'enabled': '<span class="tag tag--success">启用</span>',
+    'disabled': '<span class="tag tag--warning">停用</span>'
+  };
+  return map[status] || status;
+}
+
+function getLoginStatusTag(status) {
+  const map = {
+    '成功': '<span class="tag tag--success">成功</span>',
+    '失败': '<span class="tag tag--danger">失败</span>'
+  };
+  return map[status] || status;
+}
+
+function formatMoney(num) {
+  return '¥' + num.toLocaleString('zh-CN');
+}
+
+function crmShowToast(msg, type) {
+  type = type || 'success';
+  const toast = document.getElementById('crmToast');
+  if (!toast) return;
+  toast.className = 'toast toast--' + type + ' show';
+  toast.innerHTML = msg;
+  setTimeout(function() { toast.className = 'toast toast--' + type; }, 2500);
+}
+
+function crmEscapeHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+  </script>
+  <script>
+    /* ================================================================
+     * 商户端数据
+     * - merchantCustomers：客户列表（含风险等级、总额度/已用额度、是否禁用）
+     * - riskTemplates：建档时可匹配的风险客户模板（用于模拟 CRM 风控校验）
+     * ================================================================ */
+
+    // 风险客户模板（建档时按 名称+证件号 匹配 CRM 风险清单）
+    var riskTemplates = [
+      { name: '辽宁某某商贸有限公司', certNo: '91210100MA1234ABC', riskLevel: '恶劣', riskContent: '恶意拖欠货款，多次催收未果', riskAmount: '51-100万' },
+      { name: '沈阳某某餐饮管理公司', certNo: '91210100MA6789STU', riskLevel: '恶劣', riskContent: '拖欠供应商货款，已失联', riskAmount: '101万以上' },
+      { name: '丹东某某水产加工厂', certNo: '91210600MA9012GHI', riskLevel: '普通', riskContent: '合同纠纷，拒不履行付款义务', riskAmount: '10万以内' },
+      { name: '盘锦某某米业', certNo: '91211100MA3456JKL', riskLevel: '普通', riskContent: '供应商货款逾期3个月', riskAmount: '11-50万' }
+    ];
+
+    // 商户端客户列表
+    var merchantCustomers = [
+      // 恶劣级（已禁用，无法启用、开单选不到）
+      { id: 1103, code: '8825010600001', name: '辽宁某某商贸有限公司', shortName: '辽宁商贸', verify: '信息一致', type: '合同客户', disabled: true, owner: '陈店主', phone: '138****1111', channel: '分销', classify: '分销', riskLevel: '恶劣', riskContent: '恶意拖欠货款，多次催收未果', riskAmount: '51-100万', totalLimit: 500000, usedLimit: 320000, storeManagerGuarantee: 50000 },
+      { id: 1089, code: '8825111900002', name: '沈阳某某餐饮管理公司', shortName: '沈阳餐饮', verify: '信息不一致', type: '担保客户', disabled: true, owner: '—', phone: '139****2222', channel: '分销', classify: '分销', riskLevel: '恶劣', riskContent: '拖欠供应商货款，已失联', riskAmount: '101万以上', totalLimit: 300000, usedLimit: 300000, storeManagerGuarantee: 60000 },
+      // 普通级
+      { id: 1088, code: '8825111700006', name: '丹东某某水产加工厂', shortName: '丹东水产', verify: '信息不一致', type: '担保客户', disabled: true, owner: '—', phone: '137****3333', channel: '分销', classify: '分销', riskLevel: '普通', riskContent: '合同纠纷，拒不履行付款义务', riskAmount: '10万以内', totalLimit: 800000, usedLimit: 350000, storeManagerGuarantee: 80000 },
+      { id: 1081, code: '8825091700009', name: '盘锦某某米业', shortName: '盘锦米业', verify: '信息不一致', type: '担保客户', disabled: false, owner: '—', phone: '136****4444', channel: '分销', classify: '分销', riskLevel: '普通', riskContent: '供应商货款逾期3个月', riskAmount: '11-50万', totalLimit: 1000000, usedLimit: 1100000, storeManagerGuarantee: 100000 },
+      { id: 1077, code: '8825091600015', name: '沈阳某某机电设备公司', shortName: '沈阳机电', verify: '信息不一致', type: '担保客户', disabled: false, owner: '—', phone: '135****5555', channel: '分销', classify: '分销', riskLevel: '普通', riskContent: '设备质量问题引发合同纠纷', riskAmount: '11-50万', totalLimit: 400000, usedLimit: 100000, storeManagerGuarantee: 30000 },
+      { id: 1073, code: '8825091600020', name: '沈阳某某建材批发部', shortName: '沈阳建材', verify: '信息一致', type: '担保客户', disabled: false, owner: '—', phone: '135****6666', channel: '分销', classify: '分销', riskLevel: '普通', riskContent: '货款逾期1个月', riskAmount: '11-50万', totalLimit: 120000, usedLimit: 135000, storeManagerGuarantee: 0 },
+      // 无风险/未命中
+      { id: 1076, code: '8825091600013', name: '辽宁某某新客户', shortName: '辽宁新客', verify: '信息不一致', type: '担保客户', disabled: false, owner: '测试', phone: '13452365214', channel: '分销', classify: '分销', riskLevel: '无风险', riskContent: '已解除风险', riskAmount: '无', totalLimit: 0, usedLimit: 0, storeManagerGuarantee: 0 },
+      { id: 1075, code: '8825091600008', name: '盘锦某某水产店', shortName: '盘锦水产', verify: '信息不一致', type: '合同客户', disabled: false, owner: '测试', phone: '13664112284', channel: '分销', classify: '分销', riskLevel: '无风险', riskContent: '已解除风险', riskAmount: '无', totalLimit: 80000, usedLimit: 0, storeManagerGuarantee: 0 }
+    ];
+
+    var nextCustId = 2000;
+    var selectedOrderCust = null;   // 开单页已选客户
+    var pendingAddCust = null;      // 待确认添加的客户（普通级确认后写入列表）
+    var pendingEnableCust = null;   // 待确认启用的客户（普通级确认后启用）
+
+    /* ===== 通用：侧边栏折叠 / 页面切换 ===== */
+    function toggleSidebarGroup(el) {
+      el.classList.toggle('expanded');
+      var sub = el.nextElementSibling;
+      if (sub) sub.classList.toggle('expanded');
+    }
+
+    function goPage(name) {
+      // 切换页面显示
+      document.getElementById('pageOrder').classList.toggle('active', name === 'order');
+      document.getElementById('pageCustomer').classList.toggle('active', name === 'customer');
+      // 切换侧边栏高亮
+      document.getElementById('navOrder').classList.toggle('active', name === 'order');
+      document.getElementById('navCustomer').classList.toggle('active', name === 'customer');
+      // 展开对应侧边栏分组
+      if (name === 'order') {
+        document.getElementById('subSale').classList.add('expanded');
+        document.getElementById('navSale').classList.add('expanded');
+        document.getElementById('subBase').classList.remove('expanded');
+        document.getElementById('navBase').classList.remove('expanded');
+      } else {
+        document.getElementById('subBase').classList.add('expanded');
+        document.getElementById('navBase').classList.add('expanded');
+        document.getElementById('subSale').classList.remove('expanded');
+        document.getElementById('navSale').classList.remove('expanded');
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    /* ===== 风险匹配（按名称+证件号匹配风险模板） ===== */
+    function matchRisk(name, certNo) {
+      for (var i = 0; i < riskTemplates.length; i++) {
+        var t = riskTemplates[i];
+        if (t.name === name && t.certNo === certNo) return t;
+      }
+      return null;
+    }
+
+    /* ================================================================
+     * 客户管理列表
+     * ================================================================ */
+    function renderCustomerList() {
+      var tbody = document.getElementById('custBody');
+      var html = merchantCustomers.map(function (c) {
+        var disabledTag = c.disabled
+          ? '<span class="tag tag--neutral">禁用</span>'
+          : '<span class="tag tag--success">可用</span>';
+        var riskTag = '';
+        if (c.riskLevel === '恶劣') riskTag = '<span class="risk-dot" style="background:#f56c6c;"></span><span class="tag tag--danger">恶劣</span>';
+        else if (c.riskLevel === '普通') riskTag = '<span class="risk-dot" style="background:#e6a23c;"></span><span class="tag tag--warning">普通</span>';
+        else riskTag = '<span class="tag tag--success">无风险</span>';
+        // 操作列：禁用→显示"启用"，可用→显示"禁用"
+        var toggleLabel = c.disabled ? '启用' : '禁用';
+        var toggleClass = c.disabled ? '' : 'danger';
+        return '<tr>' +
+          '<td class="ck"><input type="checkbox"></td>' +
+          '<td>' + c.id + '</td>' +
+          '<td>' + crmEscapeHtml(c.code) + '</td>' +
+          '<td>' + crmEscapeHtml(c.name) + '</td>' +
+          '<td>' + crmEscapeHtml(c.shortName) + '</td>' +
+          '<td>' + c.verify + '</td>' +
+          '<td>' + c.type + '</td>' +
+          '<td>' + disabledTag + '</td>' +
+          '<td>' + crmEscapeHtml(c.owner) + '</td>' +
+          '<td>' + c.phone + '</td>' +
+          '<td>' + c.channel + '</td>' +
+          '<td>' + c.classify + '</td>' +
+          '<td>' + riskTag + '</td>' +
+          '<td class="op">' +
+            '<a onclick="crmShowToast(\'查看客户详情\',\'info\')">查看</a><span class="sep">|</span>' +
+            '<a onclick="crmShowToast(\'采购员管理\',\'info\')">采购员</a><span class="sep">|</span>' +
+            '<a onclick="crmShowToast(\'收款账户管理\',\'info\')">收款账户</a><span class="sep">|</span>' +
+            '<a onclick="crmShowToast(\'用户管理\',\'info\')">用户</a><span class="sep">|</span>' +
+            '<a class="' + toggleClass + '" onclick="toggleCustStatus(' + c.id + ')">' + toggleLabel + '</a>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+      tbody.innerHTML = html || '<tr><td colspan="14" style="text-align:center;color:#909399;padding:32px;">暂无数据</td></tr>';
+      document.getElementById('custCount').textContent = merchantCustomers.length;
+      document.getElementById('pgTotal').textContent = merchantCustomers.length;
+    }
+
+    // 搜索 / 重置
+    function searchCustomers() {
+      var sid = document.getElementById('sId').value.trim();
+      var sname = document.getElementById('sName').value.trim();
+      var scode = document.getElementById('sCode').value.trim();
+      var rows = document.querySelectorAll('#custBody tr');
+      var shown = 0;
+      merchantCustomers.forEach(function (c, i) {
+        var tr = rows[i];
+        if (!tr) return;
+        var ok = true;
+        if (sid && String(c.id).indexOf(sid) < 0) ok = false;
+        if (sname && c.name.indexOf(sname) < 0 && c.shortName.indexOf(sname) < 0) ok = false;
+        if (scode && c.code.indexOf(scode) < 0) ok = false;
+        tr.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      document.getElementById('custCount').textContent = shown;
+      crmShowToast('搜索完成，匹配 ' + shown + ' 条', 'success');
+    }
+    function resetSearch() {
+      document.getElementById('sId').value = '';
+      document.getElementById('sName').value = '';
+      document.getElementById('sCode').value = '';
+      renderCustomerList();
+      crmShowToast('已重置搜索条件', 'success');
+    }
+
+    /* ===== 添加客户（建档） ===== */
+    function openAddCustModal() {
+      document.getElementById('addName').value = '';
+      document.getElementById('addCert').value = '';
+      document.getElementById('addShort').value = '';
+      document.getElementById('addType').value = '合同客户';
+      document.getElementById('addPhone').value = '';
+      document.getElementById('addChannel').value = '分销';
+      // 渲染快捷填充按钮
+      var btns = riskTemplates.map(function (t) {
+        var color = t.riskLevel === '恶劣' ? '#f56c6c' : '#e6a23c';
+        return '<button onclick="quickFillCust(' + riskTemplates.indexOf(t) + ')" style="color:' + color + ';border-color:' + color + ';">' +
+          t.riskLevel + '：' + t.name + '</button>';
+      }).join('');
+      document.getElementById('quickFillBtns').innerHTML = btns;
+      document.getElementById('addCustModal').classList.add('show');
+    }
+
+    function quickFillCust(idx) {
+      var t = riskTemplates[idx];
+      document.getElementById('addName').value = t.name;
+      document.getElementById('addCert').value = t.certNo;
+      document.getElementById('addShort').value = t.name.length > 4 ? t.name.substring(0, 4) : t.name;
+      crmShowToast('已填入：' + t.riskLevel + ' 级客户', 'info');
+    }
+
+    function saveAddCustomer() {
+      var name = document.getElementById('addName').value.trim();
+      var cert = document.getElementById('addCert').value.trim();
+      if (!name || !cert) { crmShowToast('请填写客户名称和证件号码', 'warning'); return; }
+
+      // CRM 风控校验：匹配风险清单
+      var risk = matchRisk(name, cert);
+      if (risk && risk.riskLevel === '恶劣') {
+        // 恶劣级 → 拦截，无法添加成功
+        showRiskIntercept('建档', risk);
+        return;
+      }
+      if (risk && risk.riskLevel === '普通') {
+        // 普通级 → 提示，确认后仍可添加成功
+        pendingAddCust = {
+          name: name, cert: cert,
+          short: document.getElementById('addShort').value.trim() || '-',
+          type: document.getElementById('addType').value,
+          phone: document.getElementById('addPhone').value.trim() || '-',
+          channel: document.getElementById('addChannel').value,
+          risk: risk
+        };
+        showRiskWarning('建档', risk, function () {
+          doAddCustomer(pendingAddCust, '普通');
+        });
+        return;
+      }
+      // 无风险 → 直接添加
+      doAddCustomer({ name: name, cert: cert,
+        short: document.getElementById('addShort').value.trim() || '-',
+        type: document.getElementById('addType').value,
+        phone: document.getElementById('addPhone').value.trim() || '-',
+        channel: document.getElementById('addChannel').value
+      }, '无风险');
+    }
+
+    function doAddCustomer(info, riskLevel) {
+      nextCustId++;
+      var newCust = {
+        id: nextCustId,
+        code: '88' + String(nextCustId).padStart(13, '0'),
+        name: info.name,
+        shortName: info.short || (info.name.length > 4 ? info.name.substring(0, 4) : info.name),
+        verify: '信息一致',
+        type: info.type,
+        disabled: false,
+        owner: 'liang',
+        phone: info.phone || '-',
+        channel: info.channel,
+        classify: info.channel,
+        riskLevel: riskLevel,
+        riskContent: info.risk ? info.risk.riskContent : '',
+        riskAmount: info.risk ? info.risk.riskAmount : '—',
+        totalLimit: 0,
+        usedLimit: 0
+      };
+      merchantCustomers.push(newCust);
+      renderCustomerList();
+      closeModal('addCustModal');
+      closeModal('riskWarningModal');
+      if (riskLevel === '普通') {
+        crmShowToast('风险提示已确认，客户「' + info.name + '」添加成功', 'success');
+      } else {
+        crmShowToast('客户「' + info.name + '」添加成功', 'success');
+      }
+    }
+
+    /* ===== 禁用/启用切换 ===== */
+    function toggleCustStatus(id) {
+      var c = merchantCustomers.find(function (x) { return x.id === id; });
+      if (!c) return;
+      if (!c.disabled) {
+        // 当前可用 → 直接禁用
+        c.disabled = true;
+        renderCustomerList();
+        crmShowToast('客户「' + c.name + '」已禁用', 'success');
+        return;
+      }
+      // 当前禁用 → 要启用，需风控校验
+      if (c.riskLevel === '恶劣') {
+        // 恶劣级 → 无法启用
+        showRiskIntercept('启用', { name: c.name, certNo: c.code, riskLevel: '恶劣', riskContent: c.riskContent, riskAmount: c.riskAmount });
+        return;
+      }
+      if (c.riskLevel === '普通') {
+        // 普通级 → 提示，确认后可启用
+        pendingEnableCust = c;
+        showRiskWarning('启用', { name: c.name, certNo: c.code, riskLevel: '普通', riskContent: c.riskContent, riskAmount: c.riskAmount }, function () {
+          pendingEnableCust.disabled = false;
+          renderCustomerList();
+          closeModal('riskWarningModal');
+          crmShowToast('风险提示已确认，客户「' + pendingEnableCust.name + '」已启用', 'success');
+        });
+        return;
+      }
+      // 无风险 → 直接启用
+      c.disabled = false;
+      renderCustomerList();
+      crmShowToast('客户「' + c.name + '」已启用', 'success');
+    }
+
+    /* ===== 风险弹窗：恶劣级（拦截，无法成功） ===== */
+    function showRiskIntercept(op, risk) {
+      var titleMap = { '建档': '风险客户禁止建档', '启用': '风险客户禁止启用' };
+      document.getElementById('riTitle').textContent = '操作拦截';
+      document.getElementById('riMainTitle').textContent = titleMap[op] || ('风险客户禁止' + op);
+      document.getElementById('riCustName').textContent = risk.name;
+      document.getElementById('riCertNo').textContent = risk.certNo;
+      document.getElementById('riContent').textContent = risk.riskContent;
+      document.getElementById('riAmount').textContent = risk.riskAmount;
+      document.getElementById('riskInterceptModal').classList.add('show');
+      crmShowToast(op + '失败：风险等级为恶劣，无法操作', 'error');
+    }
+
+    /* ===== 风险弹窗：普通级（提示，可继续） ===== */
+    var rwConfirmHandler = null;
+    function showRiskWarning(op, risk, onConfirm) {
+      var titleMap = { '建档': '风险客户谨慎建档', '启用': '风险客户谨慎启用' };
+      document.getElementById('rwTitle').textContent = '风险提示';
+      document.getElementById('rwMainTitle').textContent = titleMap[op] || ('风险客户谨慎' + op);
+      document.getElementById('rwCustName').textContent = risk.name;
+      document.getElementById('rwCertNo').textContent = risk.certNo;
+      document.getElementById('rwContent').textContent = risk.riskContent;
+      document.getElementById('rwAmount').textContent = risk.riskAmount;
+      rwConfirmHandler = onConfirm;
+      document.getElementById('riskWarningModal').classList.add('show');
+    }
+    // 绑定普通级确认按钮
+    document.getElementById('rwConfirmBtn').addEventListener('click', function () {
+      if (typeof rwConfirmHandler === 'function') rwConfirmHandler();
+      rwConfirmHandler = null;
+    });
+
+    /* ================================================================
+     * 快速开单页
+     * ================================================================ */
+
+    // 客户选择弹窗：只展示非恶劣、且未禁用的客户（恶劣级开单选不到）
+    function openCustPicker() {
+      document.getElementById('pickerKeyword').value = '';
+      renderPickerList();
+      document.getElementById('custPickerModal').classList.add('show');
+    }
+
+    function renderPickerList() {
+      var kw = document.getElementById('pickerKeyword').value.trim();
+      var list = merchantCustomers.filter(function (c) {
+        // 恶劣级客户不出现在开单选择器中；禁用客户也不可选
+        if (c.riskLevel === '恶劣') return false;
+        if (c.disabled) return false;
+        if (kw && c.name.indexOf(kw) < 0 && c.code.indexOf(kw) < 0) return false;
+        return true;
+      });
+      var html = '<table><thead><tr>' +
+        '<th style="width:40px;"></th><th>客户编码</th><th>客户名称</th><th>客户简称</th><th>客户类型</th><th>负责人</th><th>手机</th><th>操作</th>' +
+        '</tr></thead><tbody>';
+      if (list.length === 0) {
+        html += '<tr><td colspan="8" style="text-align:center;color:#909399;padding:24px;">无符合条件的客户</td></tr>';
+      } else {
+        list.forEach(function (c) {
+          html += '<tr onclick="pickCustomer(' + c.id + ')">' +
+            '<td style="text-align:center;"><input type="radio" name="pickCust"></td>' +
+            '<td>' + crmEscapeHtml(c.code) + '</td>' +
+            '<td>' + crmEscapeHtml(c.name) + '</td>' +
+            '<td>' + crmEscapeHtml(c.shortName) + '</td>' +
+            '<td>' + c.type + '</td>' +
+            '<td>' + crmEscapeHtml(c.owner) + '</td>' +
+            '<td>' + c.phone + '</td>' +
+            '<td><a>选择</a></td>' +
+          '</tr>';
+        });
+      }
+      html += '</tbody></table>';
+      document.getElementById('pickerList').innerHTML = html;
+    }
+
+    function pickCustomer(id) {
+      var c = merchantCustomers.find(function (x) { return x.id === id; });
+      if (!c) return;
+      selectedOrderCust = c;
+      document.getElementById('orderCustInput').value = c.name + '（' + c.code + '）';
+      // 渲染额度提示条
+      renderOrderLimitBar();
+      closeModal('custPickerModal');
+      crmShowToast('已选择客户：' + c.name, 'success');
+    }
+
+    function renderOrderLimitBar() {
+      var bar = document.getElementById('orderLimitBar');
+      if (!selectedOrderCust) { bar.style.display = 'none'; return; }
+      var c = selectedOrderCust;
+      if (c.totalLimit > 0) {
+        var remain = c.totalLimit - c.usedLimit;
+        var rate = Math.round(c.usedLimit / c.totalLimit * 100);
+        var over = remain <= 0;
+        var warn = !over && rate >= 80;
+        var cls = over ? 'over' : (warn ? 'warn' : '');
+        bar.className = 'limit-card' + (cls ? ' ' + cls : '');
+        bar.style.display = 'block';
+        var fillWidth = over ? 100 : rate;
+        var smg = c.storeManagerGuarantee || 0;
+        var tipText = over
+          ? (smg > 0 ? '⚠ 额度已超限' : '⚠ 额度已超限，无可用店长担保额度，禁止开单')
+          : (warn ? '额度使用接近上限，请关注' : '额度正常');
+        bar.innerHTML =
+          '<div class="limit-card__head"><span class="limit-card__title">跨信控上限额度</span><span class="limit-card__rate">使用率 ' + rate + '%</span></div>' +
+          '<div class="limit-card__nums">' +
+            '<span>总额度：<b>' + formatMoney(c.totalLimit) + '</b></span>' +
+            '<span>已用：<b>' + formatMoney(c.usedLimit) + '</b></span>' +
+            '<span>剩余：<b style="color:' + (over ? '#f56c6c' : '#67c23a') + ';">' + formatMoney(remain) + '</b></span>' +
+            '<span>店长担保额度：<b style="color:' + (smg > 0 ? '#67c23a' : '#f56c6c') + ';">' + formatMoney(smg) + '</b></span>' +
+          '</div>' +
+          '<div class="limit-card__bar"><div class="limit-card__fill" style="width:' + fillWidth + '%;"></div></div>' +
+          '<div class="limit-card__tip">' + tipText + '</div>';
+      } else {
+        bar.className = 'limit-card';
+        bar.style.display = 'block';
+        bar.innerHTML = '<div class="limit-card__title">跨信控上限额度</div><div class="limit-card__tip">该客户未设置跨信控上限额度（CRM 端未配置），开单不受总额度限制</div>';
+      }
+    }
+
+    // 保存 / 审核
+    var pendingOrderAction = null;
+    function submitOrder(action) {
+      if (!selectedOrderCust) {
+        crmShowToast('请先选择客户', 'warning');
+        return;
+      }
+      var c = selectedOrderCust;
+      var total = c.totalLimit || 0;
+      var used = c.usedLimit || 0;
+      // 超额：是否可用店长担保额度开单决定二次确认或禁止
+      if (total > 0 && used >= total) {
+        var smg = c.storeManagerGuarantee || 0;
+        if (smg > 0) {
+          // 能用店长担保额度 → 弹出店长担保二次确认
+          pendingOrderAction = action;
+          showLimitConfirm(c, total, used, smg);
+        } else {
+          // 不能用店长担保额度 → 禁止开单
+          showOrderForbidden(c, total, used);
+        }
+        return;
+      }
+      finishSubmitOrder(action);
+    }
+
+    function finishSubmitOrder(action) {
+      var msg = action === 'submit' ? '审核成功' : '保存成功';
+      crmShowToast(msg, 'success');
+    }
+
+    // 店长担保额度开单二次确认弹窗（软拦截）
+    function showLimitConfirm(c, total, used, smg) {
+      var remain = total - used;
+      document.getElementById('limitCustName').textContent = c.name;
+      document.getElementById('limitTotal').textContent = formatMoney(total);
+      document.getElementById('limitUsed').textContent = formatMoney(used);
+      document.getElementById('limitRemain').textContent = formatMoney(remain);
+      document.getElementById('limitSmg').textContent = formatMoney(smg);
+      document.getElementById('limitModal').classList.add('show');
+    }
+
+    function confirmLimitProceed() {
+      var action = pendingOrderAction || 'save';
+      pendingOrderAction = null;
+      closeModal('limitModal');
+      finishSubmitOrder(action);
+      crmShowToast('已使用店长担保额度继续下单', 'info');
+    }
+
+    // 禁止开单弹窗（无可用店长担保额度）
+    function showOrderForbidden(c, total, used) {
+      var remain = total - used;
+      document.getElementById('fbCustName').textContent = c.name;
+      document.getElementById('fbTotal').textContent = formatMoney(total);
+      document.getElementById('fbUsed').textContent = formatMoney(used);
+      document.getElementById('fbRemain').textContent = formatMoney(remain);
+      document.getElementById('fbSmg').textContent = formatMoney(c.storeManagerGuarantee || 0);
+      document.getElementById('orderForbiddenModal').classList.add('show');
+    }
+
+    // 代垫费用行
+    var expenseSeq = 0;
+    function addExpenseRow() {
+      expenseSeq++;
+      var today = new Date();
+      var dateStr = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+      var tr = '<tr id="exp' + expenseSeq + '">' +
+        '<td>' + expenseSeq + '</td>' +
+        '<td><input type="text" value="' + dateStr + '"></td>' +
+        '<td><input type="text" placeholder="费用"></td>' +
+        '<td><select style="width:100%;border:1px solid transparent;padding:4px 6px;font-size:12px;background:transparent;"><option>采购费用</option><option>销售费用</option></select></td>' +
+        '<td><input type="text" placeholder="填写（数字）" oninput="calcExpense()"></td>' +
+        '<td><input type="text" placeholder="备注"></td>' +
+        '<td><span class="op-link" onclick="removeExpenseRow(\'exp' + expenseSeq + '\')">删除</span></td>' +
+      '</tr>';
+      var body = document.getElementById('expenseBody');
+      var empty = body.querySelector('.empty-row');
+      if (empty) body.innerHTML = '';
+      body.insertAdjacentHTML('beforeend', tr);
+      calcExpense();
+    }
+    function removeExpenseRow(id) {
+      var el = document.getElementById(id);
+      if (el) el.remove();
+      calcExpense();
+    }
+    function calcExpense() {
+      var sum = 0;
+      document.querySelectorAll('#expenseBody input[placeholder="填写（数字）"]').forEach(function (inp) {
+        var v = parseFloat(inp.value) || 0;
+        sum += v;
+      });
+      document.getElementById('sumExpense').textContent = sum.toFixed(2);
+      document.getElementById('totExpense').textContent = sum.toFixed(2);
+      var goods = parseFloat(document.getElementById('sumAmount').textContent) || 0;
+      document.getElementById('totOrder').textContent = (goods + sum).toFixed(2);
+    }
+
+    function refreshOrderData() { crmShowToast('数据已刷新', 'success'); }
+    function clearOrderData() {
+      selectedOrderCust = null;
+      document.getElementById('orderCustInput').value = '';
+      document.getElementById('orderLimitBar').style.display = 'none';
+      document.getElementById('expenseBody').innerHTML = '';
+      document.getElementById('sumExpense').textContent = '0.00';
+      document.getElementById('totExpense').textContent = '0.00';
+      document.getElementById('totOrder').textContent = '0.00';
+      crmShowToast('数据已清空', 'success');
+    }
+
+    /* ===== 初始化 ===== */
+    renderCustomerList();
+    // 默认在开单页，预置一条代垫费用行
+    addExpenseRow();
+    goPage('order');
+  </script>
+</body>
+</html>
