@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>云链集仓 · 商户端</title>
-  <style>
-/* ===== Design Contract: business-international / Element UI style ===== */
+  <style>/* ===== Design Contract: business-international / Element UI style ===== */
 /* Based on existing system screenshots: blue header (#409EFF), dark sidebar (#304156) */
 
 :root {
@@ -473,7 +472,7 @@ body {
   .modal { width: 95%; }
   .info-grid { grid-template-columns: 1fr; }
 }
-  </style>
+</style>
   <style>
     /* ===== Header 蓝色（与截图一致） ===== */
     .app-header { background: #1890ff; }
@@ -1019,25 +1018,36 @@ body {
     </div>
   </div>
 
-  <!-- ===== Modal：店长担保额度开单确认（软拦截） ===== -->
+  <!-- ===== Modal：店长担保（订单审批） ===== -->
   <div class="modal-overlay" id="limitModal">
-    <div class="modal notice-modal">
-      <div class="modal__header"><span>店长担保额度开单确认</span><span class="close" onclick="closeModal('limitModal')">×</span></div>
-      <div class="modal__body">
-        <div class="notice-icon" style="color:#e6a23c;background:#fdf6ec;">!</div>
-        <div class="modal__title">该客户跨信控上限额度已用尽，是否使用店长担保额度继续开单？</div>
-        <div class="modal__desc">继续开单将占用店长担保额度，请确认后继续</div>
-        <div class="modal__detail">
-          <div class="modal__detail-row"><span>客户名称</span><span id="limitCustName" style="font-weight:500;">—</span></div>
-          <div class="modal__detail-row"><span>跨信控上限额度</span><span id="limitTotal" style="font-weight:500;">—</span></div>
-          <div class="modal__detail-row"><span>已用额度</span><span id="limitUsed" style="color:#f56c6c;font-weight:600;">—</span></div>
-          <div class="modal__detail-row"><span>剩余可用额度</span><span id="limitRemain" style="color:#f56c6c;font-weight:600;">—</span></div>
-          <div class="modal__detail-row"><span>可用店长担保额度</span><span id="limitSmg" style="color:#67c23a;font-weight:600;">—</span></div>
+    <div class="modal" style="max-width:460px;">
+      <div class="modal__header"><span>订单审批</span><span class="close" onclick="closeModal('limitModal')">×</span></div>
+      <div class="modal__body" style="padding:20px 24px;">
+        <div style="background:#fdf6ec;border:1px solid #f5dab1;border-radius:4px;padding:10px 14px;margin-bottom:18px;color:#e6a23c;font-size:13px;font-weight:600;">
+          该客户跨信控上限额度已用尽
+        </div>
+        <div style="font-size:14px;font-weight:600;color:#303133;margin-bottom:16px;">店长担保（手写单上账）</div>
+        <div style="margin-bottom:16px;">
+          <label style="display:block;font-size:13px;color:#606266;margin-bottom:6px;">担保人</label>
+          <select id="guarantorSelect" class="form-select" style="width:100%;height:36px;">
+            <option value="">==请选择==</option>
+            <option value="张店长">张店长</option>
+            <option value="李店长">李店长</option>
+            <option value="王店长">王店长</option>
+          </select>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="display:block;font-size:13px;color:#606266;margin-bottom:6px;">担保原因</label>
+          <div id="guaranteeReason" style="width:100%;min-height:36px;padding:8px 12px;background:#f5f7fa;border:1px solid #dcdfe6;border-radius:4px;font-size:13px;color:#606266;line-height:1.5;">—</div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label style="display:block;font-size:13px;color:#606266;margin-bottom:6px;">审批备注</label>
+          <textarea id="approvalRemark" class="form-input" style="width:100%;min-height:60px;resize:vertical;" placeholder="请输入补充说明（选填）"></textarea>
         </div>
       </div>
       <div class="modal__footer">
         <button class="btn" onclick="closeModal('limitModal')">取消</button>
-        <button class="btn btn--primary" onclick="confirmLimitProceed()">使用店长担保继续开单</button>
+        <button class="btn btn--primary" onclick="confirmLimitProceed()">提交</button>
       </div>
     </div>
   </div>
@@ -1112,8 +1122,7 @@ body {
   <!-- Toast -->
   <div class="toast" id="crmToast"></div>
 
-  <script>
-// ===== CRM 端 Mock Data =====
+  <script>// ===== CRM 端 Mock Data =====
 // 当前登录租户：全区CRM
 
 const CRM = {
@@ -1558,7 +1567,7 @@ function crmEscapeHtml(s) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
 }
-  </script>
+</script>
   <script>
     /* ================================================================
      * 商户端数据
@@ -1932,9 +1941,8 @@ function crmEscapeHtml(s) {
         bar.className = 'limit-card' + (cls ? ' ' + cls : '');
         bar.style.display = 'block';
         var fillWidth = over ? 100 : rate;
-        var smg = c.storeManagerGuarantee || 0;
         var tipText = over
-          ? (smg > 0 ? '⚠ 额度已超限' : '⚠ 额度已超限，无可用店长担保额度，禁止开单')
+          ? '⚠ 额度已超限'
           : (warn ? '额度使用接近上限，请关注' : '额度正常');
         bar.innerHTML =
           '<div class="limit-card__head"><span class="limit-card__title">跨信控上限额度</span><span class="limit-card__rate">使用率 ' + rate + '%</span></div>' +
@@ -1942,7 +1950,6 @@ function crmEscapeHtml(s) {
             '<span>总额度：<b>' + formatMoney(c.totalLimit) + '</b></span>' +
             '<span>已用：<b>' + formatMoney(c.usedLimit) + '</b></span>' +
             '<span>剩余：<b style="color:' + (over ? '#f56c6c' : '#67c23a') + ';">' + formatMoney(remain) + '</b></span>' +
-            '<span>店长担保额度：<b style="color:' + (smg > 0 ? '#67c23a' : '#f56c6c') + ';">' + formatMoney(smg) + '</b></span>' +
           '</div>' +
           '<div class="limit-card__bar"><div class="limit-card__fill" style="width:' + fillWidth + '%;"></div></div>' +
           '<div class="limit-card__tip">' + tipText + '</div>';
@@ -1984,23 +1991,26 @@ function crmEscapeHtml(s) {
       crmShowToast(msg, 'success');
     }
 
-    // 店长担保额度开单二次确认弹窗（软拦截）
+    // 店长担保订单审批弹窗（软拦截）
     function showLimitConfirm(c, total, used, smg) {
-      var remain = total - used;
-      document.getElementById('limitCustName').textContent = c.name;
-      document.getElementById('limitTotal').textContent = formatMoney(total);
-      document.getElementById('limitUsed').textContent = formatMoney(used);
-      document.getElementById('limitRemain').textContent = formatMoney(remain);
-      document.getElementById('limitSmg').textContent = formatMoney(smg);
+      var overAmt = used - total;
+      document.getElementById('guarantorSelect').selectedIndex = 0;
+      document.getElementById('guaranteeReason').textContent = '当前订单超额' + formatMoney(overAmt) + '元，需要发起店长担保';
+      document.getElementById('approvalRemark').value = '';
       document.getElementById('limitModal').classList.add('show');
     }
 
     function confirmLimitProceed() {
+      var guarantor = document.getElementById('guarantorSelect').value;
+      if (!guarantor) {
+        crmShowToast('请选择担保人', 'warning');
+        return;
+      }
       var action = pendingOrderAction || 'save';
       pendingOrderAction = null;
       closeModal('limitModal');
       finishSubmitOrder(action);
-      crmShowToast('已使用店长担保额度继续下单', 'info');
+      crmShowToast('店长担保已提交，继续下单', 'success');
     }
 
     // 禁止开单弹窗（无可用店长担保额度）
