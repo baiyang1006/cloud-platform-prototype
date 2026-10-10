@@ -1065,7 +1065,6 @@ body {
           <div class="modal__detail-row"><span>跨信控上限额度</span><span id="fbTotal" style="font-weight:500;">—</span></div>
           <div class="modal__detail-row"><span>已用额度</span><span id="fbUsed" style="color:#f56c6c;font-weight:600;">—</span></div>
           <div class="modal__detail-row"><span>剩余可用额度</span><span id="fbRemain" style="color:#f56c6c;font-weight:600;">—</span></div>
-          <div class="modal__detail-row"><span>可用店长担保额度</span><span id="fbSmg" style="color:#f56c6c;font-weight:600;">—</span></div>
         </div>
       </div>
       <div class="modal__footer">
@@ -2020,7 +2019,6 @@ function crmEscapeHtml(s) {
       document.getElementById('fbTotal').textContent = formatMoney(total);
       document.getElementById('fbUsed').textContent = formatMoney(used);
       document.getElementById('fbRemain').textContent = formatMoney(remain);
-      document.getElementById('fbSmg').textContent = formatMoney(c.storeManagerGuarantee || 0);
       document.getElementById('orderForbiddenModal').classList.add('show');
     }
 
