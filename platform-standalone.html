@@ -1237,7 +1237,7 @@ body {
           <input class="form-input" id="fArea" placeholder="请输入区域">
         </div>
         <div class="form-group">
-          <label>主体名称</label>
+          <label>主体名称 <span class="req">*</span></label>
           <div style="position:relative;">
             <input class="form-input" id="fEntity" readonly placeholder="请选择" style="background:#f5f5f5;padding-right:92px;cursor:pointer;" onclick="openRlMerchantPicker()">
             <span id="fEntityClear" onclick="clearRlMerchant()" title="取消选择" style="display:none;position:absolute;right:80px;top:50%;transform:translateY(-50%);cursor:pointer;color:#909399;font-size:16px;line-height:1;">×</span>
@@ -2312,8 +2312,6 @@ function delay(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
       if (!exists.length) return;
       var src = exists[0];
       document.getElementById('fArea').value = src.area || '';
-      document.getElementById('fEntity').value = src.entity || '';
-      updateEntityClear();
       document.getElementById('fCustName').value = src.custName || '';
       document.getElementById('fCustShort').value = src.custShort || '';
       document.getElementById('fCustSummary').value = src.custSummary || '';
@@ -2381,9 +2379,12 @@ function delay(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
       var contacts = getContacts();
       var editId = document.getElementById('riskEditId').value;
 
+      if (!document.getElementById('fEntity').value.trim()) {
+        crmShowToast('请选择主体名称', 'warning');
+        return;
+      }
       var required = {
         '区域': document.getElementById('fArea').value.trim(),
-        '主体名称': document.getElementById('fEntity').value.trim(),
         '客户汇总名': document.getElementById('fCustSummary').value.trim(),
         '客户名称': document.getElementById('fCustName').value.trim(),
         '客户类型': custType,
@@ -2393,7 +2394,7 @@ function delay(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
         '涉及金额': document.getElementById('fAmount').value,
         '风险分级': document.getElementById('fRiskLevel').value
       };
-      var optionalKeys = { '主体名称': 1, '客户汇总名': 1 };
+      var optionalKeys = { '客户汇总名': 1 };
       for (var k in required) {
         if (optionalKeys[k]) continue;
         if (!required[k]) {
