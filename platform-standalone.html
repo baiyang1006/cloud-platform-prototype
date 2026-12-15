@@ -1368,7 +1368,7 @@ body {
         <label style="display:block;font-size:13px;margin-bottom:12px;padding:8px 12px;border:1px solid var(--border-color);border-radius:6px;cursor:pointer;">
           <input type="radio" name="releaseScope" value="all" onchange="toggleReleaseTip()">
           解除全部主体（该证件号码下全部 <span id="relCount2">1</span> 条记录）
-          <span style="display:block;color:var(--text-secondary);font-size:12px;margin-top:4px;">彻底移出风险监管，三端不再拦截；禁用状态保持不变，如需启用请在对应端操作</span>
+          <span style="display:block;color:var(--text-secondary);font-size:12px;margin-top:4px;">彻底移出风险监管；禁用状态保持不变，如需启用请在对应端操作</span>
         </label>
       </div>
       <div class="modal__footer">
@@ -2589,20 +2589,13 @@ function delay(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
     }
 
     function toggleReleaseTip() {
-      var checked = document.querySelector('input[name="releaseScope"]:checked');
-      if (!checked) return;
-      var scope = checked.value;
-      var tip = document.getElementById('releaseCurrentTip');
       var row = riskList.filter(function (r) { return r.id === currentReleaseId; })[0];
       if (!row) return;
-      if (scope === 'current') {
-        var rest = riskList.filter(function (r) { return r.certNo === row.certNo && r.id !== row.id && r.riskLevel !== '无风险'; });
-        tip.textContent = rest.length
-          ? '仅删除当前主体记录；其余 ' + rest.length + ' 条记录仍生效，相关操作将继续按最高等级拦截（生效等级：' + rlEffectiveLevel(row.certNo) + '）'
-          : '当前主体为该证件号码下唯一记录，解除后彻底移出风险监管';
-      } else {
-        tip.textContent = '';
-      }
+      var tip = document.getElementById('releaseCurrentTip');
+      var rest = riskList.filter(function (r) { return r.certNo === row.certNo && r.id !== row.id && r.riskLevel !== '无风险'; });
+      tip.textContent = rest.length
+        ? '仅删除当前主体记录；其余 ' + rest.length + ' 条记录仍生效，相关操作将继续按最高等级拦截（生效等级：' + rlEffectiveLevel(row.certNo) + '）'
+        : '当前主体为该证件号码下唯一记录，解除后彻底移出风险监管';
     }
 
     function closeReleaseModal() {
