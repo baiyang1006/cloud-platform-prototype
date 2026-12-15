@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云链果仓 · 平台端 - 租户详情</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- ===== App Shell: Header ===== -->
+  <header class="app-header">
+    <div class="app-header__brand">
+      <div class="logo">云</div>
+      <span>云链果仓</span>
+    </div>
+    <nav class="app-header__nav">
+      <div class="app-header__nav-item">系统设置</div>
+      <div class="app-header__nav-item">基础数据</div>
+      <div class="app-header__nav-item">商户中心</div>
+      <div class="app-header__nav-item active">开放平台</div>
+      <div class="app-header__nav-item">智能平台</div>
+      <div class="app-header__nav-item">AI业务</div>
+    </nav>
+    <div class="app-header__user">
+      <div class="avatar">A</div>
+      <span>管理员</span>
+    </div>
+  </header>
+
+  <!-- ===== App Shell: Sidebar ===== -->
+  <aside class="app-sidebar">
+    <div class="sidebar__nav-item" onclick="toggleSidebarGroup(this)">
+      <span>服务</span>
+      <span class="sidebar__nav-arrow">▶</span>
+    </div>
+    <div class="sidebar__sub">
+      <div class="sidebar__sub-item">服务商</div>
+      <div class="sidebar__sub-item">商户服务</div>
+      <div class="sidebar__sub-item">服务管理</div>
+    </div>
+    <div class="sidebar__nav-item" onclick="toggleSidebarGroup(this)">
+      <span>应用</span>
+      <span class="sidebar__nav-arrow">▶</span>
+    </div>
+    <div class="sidebar__sub">
+      <div class="sidebar__sub-item">应用管理</div>
+      <div class="sidebar__sub-item">消息管理</div>
+    </div>
+    <div class="sidebar__nav-item standalone active"><a href="index.html" style="color:inherit;text-decoration:none;">租户管理</a></div>
+  </aside>
+
+  <!-- ===== Main Content ===== -->
+  <main class="app-content">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="index.html">首页</a>
+      <span class="breadcrumb__separator">/</span>
+      <a href="index.html">租户管理</a>
+      <span class="breadcrumb__separator">/</span>
+      <span>租户详情</span>
+    </div>
+
+    <!-- Toolbar: return -->
+    <div class="detail-toolbar">
+      <span class="detail-toolbar__title" id="detailToolbarTitle"></span>
+      <div class="detail-toolbar__actions">
+        <button class="btn btn--sm" onclick="goBack()">← 返回列表</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" data-tab="basic" onclick="switchTab('basic')">基本信息</div>
+      <div class="tab" data-tab="auth" onclick="switchTab('auth')">服务授权</div>
+      <div class="tab" data-tab="admins" onclick="switchTab('admins')">管理员列表</div>
+    </div>
+
+    <!-- Tab: 基本信息 -->
+    <div class="tab-pane" id="pane-basic">
+      <div class="card">
+        <div class="card__body">
+          <div class="info-vertical" id="basicDetailGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: 服务授权 -->
+    <div class="tab-pane" id="pane-auth" style="display:none">
+      <div class="card">
+        <div class="card__header">
+          <span>已授权服务</span>
+          <button class="btn btn--primary btn--sm" onclick="openAuthModal()">+ 新增授权</button>
+        </div>
+        <div class="card__body">
+          <!-- Services table -->
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>服务名称</th>
+                <th>绑定状态</th>
+                <th>绑定时间</th>
+                <th>确认时间</th>
+                <th>到期时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="serviceTableBody">
+              <!-- rows rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: 管理员列表 -->
+    <div class="tab-pane" id="pane-admins" style="display:none">
+      <div class="card">
+        <div class="card__header">
+          <span>管理员列表</span>
+        </div>
+        <div class="card__body">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>姓名</th>
+                <th>角色</th>
+                <th>手机号</th>
+                <th>状态</th>
+                <th>创建时间</th>
+                <th>最后登录</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== Modal: 新增授权（选择授权服务） ===== -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal modal--wide">
+      <div class="modal__header">
+        <span>选择授权服务</span>
+        <span class="close" onclick="closeAuthModal()">×</span>
+      </div>
+      <div class="modal__body">
+        <!-- Search filter row -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+          <div style="position:relative;flex:1;max-width:280px;">
+            <input type="text" class="form-input" id="serviceSearchInput" placeholder="搜索服务名称" oninput="filterServiceSelect()" style="padding-left:32px;">
+            <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#909399;font-size:14px;">🔍</span>
+          </div>
+          <button class="btn btn--sm" onclick="resetServiceSearch()">重置</button>
+          <span style="font-size:12px;color:#909399;" id="serviceSearchCount"></span>
+        </div>
+        <!-- Batch set row -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 14px;background:#f5f7fa;border-radius:6px;">
+          <span style="font-size:13px;color:#606266;">批量设置到期时间：</span>
+          <select class="form-select" id="batchExpireSelect" style="width:auto" onchange="applyBatchExpire()">
+            <option value="1">1年</option>
+            <option value="2">2年</option>
+            <option value="3">3年</option>
+            <option value="5">5年</option>
+          </select>
+          <button class="btn btn--sm" onclick="applyBatchExpire()">应用到已选</button>
+          <span style="font-size:12px;color:#909399;margin-left:4px;">也可在下方每行单独调整</span>
+        </div>
+        <!-- Service select table -->
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="checkbox-cell"><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)"></th>
+              <th>服务名称</th>
+              <th>当前XRM状态</th>
+              <th>当前绑定租户</th>
+              <th style="width:200px;">到期时间</th>
+            </tr>
+          </thead>
+          <tbody id="serviceSelectBody">
+            <!-- rows rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeAuthModal()">取消</button>
+        <button class="btn btn--primary" onclick="submitAuth()">确认授权</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: 独占切换确认 ===== -->
+  <div class="modal-overlay" id="switchModal">
+    <div class="modal modal--wide">
+      <div class="modal__header">
+        <span>独占切换确认</span>
+        <span class="close" onclick="closeSwitchModal()">×</span>
+      </div>
+      <div class="modal__body">
+        <!-- Red warning box -->
+        <div style="background:var(--c-danger-light);border:1px solid var(--c-danger);border-radius:var(--r-sm);padding:14px;margin-bottom:12px">
+          <div style="color:var(--c-danger);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:6px">
+            <span style="display:inline-flex;width:18px;height:18px;background:var(--c-danger);color:#fff;border-radius:50%;align-items:center;justify-content:center;font-size:12px;font-weight:700">!</span>
+            以下服务已绑定其他租户，确认后将自动解除原绑定
+          </div>
+          <table class="data-table" style="background:#fff">
+            <thead>
+              <tr>
+                <th>服务名称</th>
+                <th>当前绑定租户</th>
+                <th>当前状态</th>
+              </tr>
+            </thead>
+            <tbody id="switchTableBody">
+              <!-- rows rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+        <p style="color:var(--text-regular);font-size:13px;line-height:1.6">确认后将自动完成切换，原租户不另行通知。</p>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeSwitchModal()">取消</button>
+        <button class="btn btn--danger" onclick="confirmSwitch()">确认切换</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: 解绑确认 ===== -->
+  <div class="modal-overlay" id="unbindModal">
+    <div class="modal" style="width:420px">
+      <div class="modal__header">
+        <span>确认解绑</span>
+        <span class="close" onclick="closeUnbindModal()">×</span>
+      </div>
+      <div class="modal__body">
+        <p style="line-height:1.6">确认解除该服务授权？解绑后该服务数据将立即切断，租户端不可再访问。</p>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeUnbindModal()">取消</button>
+        <button class="btn btn--danger" id="unbindConfirmBtn">确认解绑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: 续订 ===== -->
+  <div class="modal-overlay" id="renewModal">
+    <div class="modal">
+      <div class="modal__header">
+        <span>续订授权</span>
+        <span class="close" onclick="closeRenewModal()">×</span>
+      </div>
+      <div class="modal__body">
+        <div style="font-size:13px;color:#606266;margin-bottom:4px;">服务名称</div>
+        <div style="font-size:15px;font-weight:600;color:#303133;margin-bottom:16px;" id="renewServiceName">—</div>
+        <div style="font-size:13px;color:#606266;margin-bottom:4px;">当前到期时间</div>
+        <div style="font-size:14px;color:#303133;margin-bottom:16px;" id="renewCurrentExpire">—</div>
+        <div class="form-group">
+          <label>续订方式</label>
+          <select class="form-select" id="renewType" onchange="updateRenewPreview()">
+            <option value="1">+ 1年</option>
+            <option value="2">+ 2年</option>
+            <option value="3">+ 3年</option>
+            <option value="custom">自定义到期日期</option>
+          </select>
+        </div>
+        <div class="form-group" id="renewCustomDateWrap" style="display:none;">
+          <label>自定义到期日期</label>
+          <input type="date" class="form-input" id="renewCustomDate" onchange="updateRenewPreview()">
+        </div>
+        <div style="font-size:13px;color:#606266;margin-top:8px;">
+          续订后到期时间：<span id="renewPreviewDate" style="color:#409EFF;font-weight:600;">—</span>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeRenewModal()">取消</button>
+        <button class="btn btn--primary" onclick="submitRenew()">确认续订</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: 管理员详情 ===== -->
+  <div class="modal-overlay" id="adminDetailModal">
+    <div class="modal" style="width:520px">
+      <div class="modal__header">
+        <span>管理员详情</span>
+        <span class="close" onclick="closeAdminDetailModal()">×</span>
+      </div>
+      <div class="modal__body">
+        <div class="info-grid" id="adminDetailBody"></div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeAdminDetailModal()">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: 编辑主管理员 ===== -->
+  <div class="modal-overlay" id="adminEditModal">
+    <div class="modal">
+      <div class="modal__header">
+        <span>编辑主管理员</span>
+        <span class="close" onclick="closeAdminEditModal()">×</span>
+      </div>
+      <div class="modal__body">
+        <div class="form-group">
+          <label>姓名 <span class="req">*</span></label>
+          <input type="text" class="form-input" id="editAdminName" placeholder="请输入姓名">
+        </div>
+        <div class="form-group">
+          <label>手机号 <span class="req">*</span></label>
+          <input type="text" class="form-input" id="editAdminPhone" placeholder="请输入手机号">
+        </div>
+        <div class="form-group">
+          <label>邮箱</label>
+          <input type="text" class="form-input" id="editAdminEmail" placeholder="选填">
+        </div>
+        <div class="form-group">
+          <label>重置密码</label>
+          <input type="text" class="form-input" id="editAdminPassword" placeholder="输入新密码可重置，留空则不修改">
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeAdminEditModal()">取消</button>
+        <button class="btn btn--primary" onclick="submitAdminEdit()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: 编辑租户 ===== -->
+  <div class="modal-overlay" id="tenantEditModal">
+    <div class="modal">
+      <div class="modal__header">
+        <span>编辑租户</span>
+        <span class="close" onclick="closeTenantEditModal()">×</span>
+      </div>
+      <div class="modal__body">
+        <div class="form-group">
+          <label>租户名称 <span class="req">*</span></label>
+          <input type="text" class="form-input" id="tenantEditName" placeholder="请输入租户名称">
+        </div>
+        <div class="form-group">
+          <label>租户类型</label>
+          <select class="form-select" id="tenantEditType">
+            <option value="CRM">CRM</option>
+            <option value="SRM">SRM</option>
+            <option value="HRM">HRM</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>主管理员姓名</label>
+            <input type="text" class="form-input" id="tenantEditAdminName" placeholder="选填">
+          </div>
+          <div class="form-group">
+            <label>主管理员手机号</label>
+            <input type="text" class="form-input" id="tenantEditAdminPhone" placeholder="选填">
+          </div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeTenantEditModal()">取消</button>
+        <button class="btn btn--primary" onclick="submitTenantEdit()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Toast ===== -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ===== Scripts ===== -->
+  <script src="./mock.js"></script>
+  <script>
+    // ===== Sidebar toggle =====
+    function toggleSidebarGroup(el) {
+      el.classList.toggle('expanded');
+      var sub = el.nextElementSibling;
+      if (sub && sub.classList.contains('sidebar__sub')) {
+        sub.classList.toggle('expanded');
+      }
+    }
+
+    // ===== State =====
+    var currentTenant = null;
+    var pendingUnbindServiceId = null;
+    var pendingAuthIds = [];
+    var pendingRenewServiceId = null;
+
+    // ===== Helpers =====
+    function getQueryParam(name) {
+      var params = new URLSearchParams(window.location.search);
+      return params.get(name);
+    }
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+    function goBack() {
+      window.location.href = 'index.html';
+    }
+
+    // ===== Detail edit modal (reuses create modal pattern) =====
+    var editingTenantId = null;
+    function editCurrentTenant() {
+      editingTenantId = currentTenant.id;
+      document.getElementById('tenantEditName').value = currentTenant.name;
+      document.getElementById('tenantEditType').value = currentTenant.type;
+      document.getElementById('tenantEditAdminName').value = currentTenant.admin.name;
+      document.getElementById('tenantEditAdminPhone').value = currentTenant.admin.phone;
+      document.getElementById('tenantEditModal').classList.add('show');
+    }
+    function closeTenantEditModal() {
+      document.getElementById('tenantEditModal').classList.remove('show');
+      editingTenantId = null;
+    }
+    function submitTenantEdit() {
+      var name = document.getElementById('tenantEditName').value.trim();
+      if (!name) {
+        showToast('请输入租户名称', 'warning');
+        return;
+      }
+      currentTenant.name = name;
+      currentTenant.type = document.getElementById('tenantEditType').value;
+      currentTenant.admin.name = document.getElementById('tenantEditAdminName').value.trim() || currentTenant.admin.name;
+      currentTenant.admin.phone = document.getElementById('tenantEditAdminPhone').value.trim() || currentTenant.admin.phone;
+      currentTenant.updatedAt = '2026-09-18';
+      currentTenant.updatedBy = '系统管理员';
+      // sync main admin in admins array
+      var mainAdmin = (currentTenant.admins || []).find(function (a) { return a.role === '主管理员'; });
+      if (mainAdmin) {
+        mainAdmin.name = currentTenant.admin.name;
+        mainAdmin.phone = currentTenant.admin.phone;
+      }
+      closeTenantEditModal();
+      renderBasicDetail();
+      renderAdminTable();
+      renderToolbarTitle();
+      showToast('租户信息已更新', 'success');
+    }
+    function renderToolbarTitle() {
+      document.getElementById('detailToolbarTitle').textContent = currentTenant.name;
+    }
+
+    // ===== Init tenant =====
+    function initTenant() {
+      var id = parseInt(getQueryParam('id'), 10);
+      if (!id) id = 1;
+      currentTenant = DB.tenants.find(function (t) { return t.id === id; }) || DB.tenants[0];
+      renderToolbarTitle();
+      renderBasicDetail();
+      renderServiceTable();
+      renderAdminTable();
+    }
+
+    function infoItem(label, value) {
+      return '<div class="info-item"><div class="info-item__label">' + label + '</div><div class="info-item__value">' + value + '</div></div>';
+    }
+
+    // ===== Render: basic tab detail =====
+    function renderBasicDetail() {
+      var t = currentTenant;
+      var grid = document.getElementById('basicDetailGrid');
+      grid.innerHTML =
+        infoItem('租户名称', escapeHtml(t.name)) +
+        infoItem('租户类型', escapeHtml(t.type)) +
+        infoItem('租户状态', getStatusTag(t.status)) +
+        infoItem('主管理员', escapeHtml(t.admin.name)) +
+        infoItem('管理员手机号', escapeHtml(t.admin.phone)) +
+        infoItem('创建时间', escapeHtml(t.createdAt) + ' 10:30:00') +
+        infoItem('创建人', escapeHtml(t.createdBy || '')) +
+        infoItem('更新时间', escapeHtml(t.updatedAt) + ' 14:20:00') +
+        infoItem('更新人', escapeHtml(t.updatedBy || ''));
+    }
+
+    // ===== Render: service auth table =====
+    function renderServiceTable() {
+      var tbody = document.getElementById('serviceTableBody');
+      var services = currentTenant.services || [];
+      if (services.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">暂无授权服务，点击右上角「新增授权」添加</td></tr>';
+        return;
+      }
+      tbody.innerHTML = services.map(function (s) {
+        var statusTag = getStatusTag(s.bindStatus);
+        var confirmTime = s.confirmTime ? escapeHtml(s.confirmTime) : '<span style="color:#909399">—</span>';
+        // expire time with expired highlight
+        var expireHtml = s.expireTime ? escapeHtml(s.expireTime) : '<span style="color:#909399">—</span>';
+        if (s.bindStatus === 'expired') {
+          expireHtml = '<span style="color:var(--c-danger);font-weight:600;">' + escapeHtml(s.expireTime) + '</span>';
+        }
+        var bindTimeHtml = escapeHtml(s.bindTime);
+        // pending highlight
+        if (s.bindStatus === 'pending') {
+          bindTimeHtml = escapeHtml(s.bindTime) + ' <span class="tag tag--warning" style="margin-left:4px">等待服务端确认</span>';
+        }
+        // operation column
+        var opHtml = '';
+        if (s.bindStatus === 'pending') {
+          opHtml = '<a class="danger" data-action="unbind" data-service-id="' + s.id + '">解绑</a>';
+        } else if (s.bindStatus === 'active' || s.bindStatus === 'expired') {
+          opHtml =
+            '<a data-action="renew" data-service-id="' + s.id + '">续订</a>' +
+            '<span class="col-divider"></span>' +
+            '<a class="danger" data-action="unbind" data-service-id="' + s.id + '">解绑</a>';
+        } else {
+          opHtml = '<span style="color:#c0c4cc">—</span>';
+        }
+        return '<tr data-service-id="' + s.id + '">' +
+          '<td>' + escapeHtml(s.name) + '</td>' +
+          '<td>' + statusTag + '</td>' +
+          '<td>' + bindTimeHtml + '</td>' +
+          '<td>' + confirmTime + '</td>' +
+          '<td>' + expireHtml + '</td>' +
+          '<td class="col-action">' + opHtml + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    // ===== Tab switching =====
+    function switchTab(tab) {
+      var tabs = document.querySelectorAll('.tab');
+      for (var i = 0; i < tabs.length; i++) {
+        if (tabs[i].dataset.tab === tab) {
+          tabs[i].classList.add('active');
+        } else {
+          tabs[i].classList.remove('active');
+        }
+      }
+      document.getElementById('pane-basic').style.display = (tab === 'basic') ? 'block' : 'none';
+      document.getElementById('pane-auth').style.display = (tab === 'auth') ? 'block' : 'none';
+      document.getElementById('pane-admins').style.display = (tab === 'admins') ? 'block' : 'none';
+    }
+
+    // ===== Auth modal (新增授权) =====
+    function openAuthModal() {
+      document.getElementById('serviceSearchInput').value = '';
+      renderServiceSelectTable('');
+      document.getElementById('batchExpireSelect').value = '1';
+      document.getElementById('authModal').classList.add('show');
+    }
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.remove('show');
+      document.getElementById('selectAll').checked = false;
+    }
+
+    function renderServiceSelectTable(keyword) {
+      var tbody = document.getElementById('serviceSelectBody');
+      keyword = (keyword || '').trim().toLowerCase();
+      // list all services except those already bound to current tenant
+      var list = DB.allServices.filter(function (s) {
+        return !(s.xrmLinked && s.xrmTenantId === currentTenant.id);
+      });
+      // filter by keyword
+      if (keyword) {
+        list = list.filter(function (s) {
+          return s.name.toLowerCase().indexOf(keyword) !== -1;
+        });
+      }
+      // update count text
+      var total = DB.allServices.filter(function (s) {
+        return !(s.xrmLinked && s.xrmTenantId === currentTenant.id);
+      }).length;
+      document.getElementById('serviceSearchCount').textContent =
+        keyword ? '共 ' + list.length + ' / ' + total + ' 个' : '';
+      // default expire: 1 year from today
+      var now = new Date();
+      var defaultExp = new Date(now.getTime());
+      defaultExp.setFullYear(defaultExp.getFullYear() + 1);
+      var defaultExpStr = defaultExp.getFullYear() + '-' +
+        String(defaultExp.getMonth() + 1).padStart(2, '0') + '-' +
+        String(defaultExp.getDate()).padStart(2, '0');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">未找到匹配的服务</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(function (s) {
+        var xrmStatus = s.xrmLinked
+          ? '<span class="tag tag--primary">已绑定</span>'
+          : '<span class="tag tag--neutral">未绑定</span>';
+        var tenantInfo = s.xrmTenantName
+          ? '<span style="color:#606266">' + escapeHtml(s.xrmTenantName) + '</span>'
+          : '<span style="color:#c0c4cc">—</span>';
+        var rowStyle = s.xrmLinked ? ' style="background:#fdf6ec"' : '';
+        return '<tr data-service-id="' + s.id + '"' + rowStyle + '>' +
+          '<td class="checkbox-cell"><input type="checkbox" class="js-svc-check" data-id="' + s.id + '"></td>' +
+          '<td>' + escapeHtml(s.name) + '</td>' +
+          '<td>' + xrmStatus + '</td>' +
+          '<td>' + tenantInfo + '</td>' +
+          '<td><input type="date" class="form-input js-expire-input" data-id="' + s.id + '" value="' + defaultExpStr + '" style="width:100%;padding:4px 8px;font-size:13px;"></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function filterServiceSelect() {
+      var keyword = document.getElementById('serviceSearchInput').value;
+      renderServiceSelectTable(keyword);
+    }
+
+    function resetServiceSearch() {
+      document.getElementById('serviceSearchInput').value = '';
+      renderServiceSelectTable('');
+    }
+
+    function toggleSelectAll(master) {
+      var checks = document.querySelectorAll('.js-svc-check');
+      checks.forEach(function (c) { c.checked = master.checked; });
+    }
+
+    // ===== Batch expire =====
+    function applyBatchExpire() {
+      var years = parseInt(document.getElementById('batchExpireSelect').value, 10);
+      if (!years) return;
+      // get checked service ids
+      var checked = Array.prototype.map.call(
+        document.querySelectorAll('.js-svc-check:checked'),
+        function (c) { return parseInt(c.dataset.id, 10); }
+      );
+      if (checked.length === 0) {
+        showToast('请先勾选要批量设置的服务', 'warning');
+        return;
+      }
+      // calculate new date
+      var now = new Date();
+      var exp = new Date(now.getTime());
+      exp.setFullYear(exp.getFullYear() + years);
+      var expStr = exp.getFullYear() + '-' +
+        String(exp.getMonth() + 1).padStart(2, '0') + '-' +
+        String(exp.getDate()).padStart(2, '0');
+      // apply to checked rows
+      var inputs = document.querySelectorAll('.js-expire-input');
+      inputs.forEach(function (inp) {
+        var id = parseInt(inp.dataset.id, 10);
+        if (checked.indexOf(id) !== -1) {
+          inp.value = expStr;
+        }
+      });
+      showToast('已将 ' + checked.length + ' 个服务的到期时间设为 ' + expStr, 'success');
+    }
+
+    function submitAuth() {
+      var checks = document.querySelectorAll('.js-svc-check:checked');
+      var ids = Array.prototype.map.call(checks, function (c) {
+        return parseInt(c.dataset.id, 10);
+      });
+      if (ids.length === 0) {
+        showToast('请至少选择一个服务', 'warning');
+        return;
+      }
+      // find conflicted (bound to other tenants)
+      var conflicted = ids.map(function (id) {
+        return DB.allServices.find(function (s) { return s.id === id; });
+      }).filter(function (s) {
+        return s.xrmLinked && s.xrmTenantId !== currentTenant.id;
+      });
+
+      if (conflicted.length > 0) {
+        // show exclusive switch modal first
+        pendingAuthIds = ids;
+        renderSwitchTable(conflicted);
+        closeAuthModal();
+        document.getElementById('switchModal').classList.add('show');
+      } else {
+        // direct authorization
+        finalizeAuth(ids);
+      }
+    }
+
+    function renderSwitchTable(conflicted) {
+      var tbody = document.getElementById('switchTableBody');
+      tbody.innerHTML = conflicted.map(function (s) {
+        return '<tr>' +
+          '<td>' + escapeHtml(s.name) + '</td>' +
+          '<td>' + escapeHtml(s.xrmTenantName) + '</td>' +
+          '<td><span class="tag tag--primary">已绑定</span></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function closeSwitchModal() {
+      document.getElementById('switchModal').classList.remove('show');
+      pendingAuthIds = [];
+    }
+
+    function confirmSwitch() {
+      var ids = pendingAuthIds.slice();
+      closeSwitchModal();
+      finalizeAuth(ids);
+    }
+
+    function finalizeAuth(ids) {
+      // mock: add services to current tenant (pending status)
+      ids.forEach(function (id) {
+        var svc = DB.allServices.find(function (s) { return s.id === id; });
+        if (!svc) return;
+        // exclusive: release old binding
+        if (svc.xrmLinked && svc.xrmTenantId !== currentTenant.id) {
+          var oldTenant = DB.tenants.find(function (t) { return t.id === svc.xrmTenantId; });
+          if (oldTenant) {
+            oldTenant.services = (oldTenant.services || []).filter(function (x) { return x.id !== svc.id; });
+            oldTenant.serviceCount = oldTenant.services.length;
+          }
+        }
+        // get per-row expire date from input
+        var expireInput = document.querySelector('.js-expire-input[data-id="' + id + '"]');
+        var expStr = expireInput ? expireInput.value : '';
+        // bind to current tenant as pending
+        var now = new Date();
+        var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+        var ts = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+        currentTenant.services.push({
+          id: svc.id,
+          name: svc.name,
+          bindStatus: 'pending',
+          bindTime: ts,
+          confirmTime: null,
+          expireTime: expStr,
+          operator: 'admin'
+        });
+        // update allServices binding record
+        svc.xrmLinked = true;
+        svc.xrmTenantId = currentTenant.id;
+        svc.xrmTenantName = currentTenant.name;
+      });
+      currentTenant.serviceCount = currentTenant.services.length;
+      renderServiceTable();
+      renderBasicDetail();
+      showToast('已提交授权，等待信控服务端确认', 'success');
+    }
+
+    // ===== Unbind =====
+    function openUnbindModal(serviceId) {
+      pendingUnbindServiceId = serviceId;
+      document.getElementById('unbindModal').classList.add('show');
+    }
+    function closeUnbindModal() {
+      document.getElementById('unbindModal').classList.remove('show');
+      pendingUnbindServiceId = null;
+    }
+    document.getElementById('unbindConfirmBtn').addEventListener('click', function () {
+      var id = pendingUnbindServiceId;
+      closeUnbindModal();
+      if (!id) return;
+      // remove service from tenant
+      currentTenant.services = (currentTenant.services || []).filter(function (s) { return s.id !== id; });
+      currentTenant.serviceCount = currentTenant.services.length;
+      // mark as released in allServices
+      var svc = DB.allServices.find(function (s) { return s.id === id; });
+      if (svc) {
+        svc.xrmLinked = false;
+        svc.xrmTenantId = null;
+        svc.xrmTenantName = null;
+      }
+      renderServiceTable();
+      renderBasicDetail();
+      showToast('已解除服务授权，数据已切断', 'warning');
+    });
+
+    // ===== Event delegation: unbind link =====
+    document.getElementById('serviceTableBody').addEventListener('click', function (e) {
+      var target = e.target;
+      if (target.tagName === 'A' && target.dataset.action === 'unbind') {
+        e.preventDefault();
+        var id = parseInt(target.dataset.serviceId, 10);
+        openUnbindModal(id);
+      }
+      if (target.tagName === 'A' && target.dataset.action === 'renew') {
+        e.preventDefault();
+        var rid = parseInt(target.dataset.serviceId, 10);
+        openRenewModal(rid);
+      }
+    });
+
+    // ===== Renew modal =====
+    function openRenewModal(serviceId) {
+      var svc = (currentTenant.services || []).find(function (s) { return s.id === serviceId; });
+      if (!svc) return;
+      pendingRenewServiceId = serviceId;
+      document.getElementById('renewServiceName').textContent = svc.name;
+      document.getElementById('renewCurrentExpire').textContent = svc.expireTime || '—';
+      document.getElementById('renewType').value = '1';
+      document.getElementById('renewCustomDateWrap').style.display = 'none';
+      document.getElementById('renewCustomDate').value = '';
+      updateRenewPreview();
+      document.getElementById('renewModal').classList.add('show');
+    }
+    function closeRenewModal() {
+      document.getElementById('renewModal').classList.remove('show');
+      pendingRenewServiceId = null;
+    }
+    function updateRenewPreview() {
+      var type = document.getElementById('renewType').value;
+      var svc = (currentTenant.services || []).find(function (s) { return s.id === pendingRenewServiceId; });
+      if (!svc) return;
+      var currentExpire = svc.expireTime;
+      var baseDate = currentExpire ? new Date(currentExpire) : new Date();
+      // if already expired, renew from today; otherwise extend from current expire
+      var now = new Date();
+      now.setHours(0, 0, 0, 0);
+      var base = baseDate > now ? baseDate : new Date();
+      var newDate;
+      if (type === 'custom') {
+        document.getElementById('renewCustomDateWrap').style.display = '';
+        var customVal = document.getElementById('renewCustomDate').value;
+        if (customVal) {
+          newDate = new Date(customVal);
+        } else {
+          document.getElementById('renewPreviewDate').textContent = '请选择日期';
+          return;
+        }
+      } else {
+        document.getElementById('renewCustomDateWrap').style.display = 'none';
+        var years = parseInt(type, 10);
+        newDate = new Date(base.getTime());
+        newDate.setFullYear(newDate.getFullYear() + years);
+      }
+      var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+      var dateStr = newDate.getFullYear() + '-' + pad(newDate.getMonth() + 1) + '-' + pad(newDate.getDate());
+      document.getElementById('renewPreviewDate').textContent = dateStr;
+    }
+    function submitRenew() {
+      var svc = (currentTenant.services || []).find(function (s) { return s.id === pendingRenewServiceId; });
+      if (!svc) { closeRenewModal(); return; }
+      var previewEl = document.getElementById('renewPreviewDate');
+      var newExpire = previewEl.textContent;
+      if (!newExpire || newExpire === '请选择日期' || newExpire === '—') {
+        showToast('请设置有效的到期时间', 'warning');
+        return;
+      }
+      svc.expireTime = newExpire;
+      // if was expired, renew makes it active again
+      if (svc.bindStatus === 'expired') {
+        svc.bindStatus = 'active';
+      }
+      closeRenewModal();
+      renderServiceTable();
+      showToast('续订成功，到期时间已更新为 ' + newExpire, 'success');
+    }
+
+    // ===== Render: admin table =====
+    function renderAdminTable() {
+      var tbody = document.getElementById('adminTableBody');
+      var admins = currentTenant.admins || [];
+      if (admins.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">暂无管理员数据</td></tr>';
+        return;
+      }
+      tbody.innerHTML = admins.map(function (a) {
+        var roleTag = a.role === '主管理员'
+          ? '<span class="tag tag--primary">主管理员</span>'
+          : '<span class="tag tag--info">子账号</span>';
+        var statusTag = getStatusTag(a.status);
+        var action = a.role === '主管理员'
+          ? '<a data-action="edit-admin" data-admin-id="' + a.id + '">编辑</a>'
+          : '<a data-action="view-admin" data-admin-id="' + a.id + '">查看</a>';
+        return '<tr data-admin-id="' + a.id + '">' +
+          '<td>' + escapeHtml(a.name) + '</td>' +
+          '<td>' + roleTag + '</td>' +
+          '<td>' + escapeHtml(a.phone) + '</td>' +
+          '<td>' + statusTag + '</td>' +
+          '<td>' + escapeHtml(a.createdAt) + '</td>' +
+          '<td>' + escapeHtml(a.lastLogin) + '</td>' +
+          '<td class="col-action">' + action + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    // ===== Admin detail modal =====
+    function openAdminDetailModal(adminId) {
+      var admin = (currentTenant.admins || []).find(function (a) { return a.id === adminId; });
+      if (!admin) return;
+      var roleTag = admin.role === '主管理员'
+        ? '<span class="tag tag--primary">主管理员</span>'
+        : '<span class="tag tag--info">子账号</span>';
+      var statusTag = getStatusTag(admin.status);
+      var body = document.getElementById('adminDetailBody');
+      body.innerHTML =
+        infoItem('姓名', escapeHtml(admin.name)) +
+        infoItem('角色', roleTag) +
+        infoItem('手机号', escapeHtml(admin.phone)) +
+        infoItem('邮箱', escapeHtml(admin.email)) +
+        infoItem('状态', statusTag) +
+        infoItem('创建时间', escapeHtml(admin.createdAt)) +
+        infoItem('最后登录', escapeHtml(admin.lastLogin)) +
+        infoItem('备注', escapeHtml(admin.desc));
+      document.getElementById('adminDetailModal').classList.add('show');
+    }
+    function closeAdminDetailModal() {
+      document.getElementById('adminDetailModal').classList.remove('show');
+    }
+
+    // ===== Admin edit modal (主管理员 only) =====
+    var editingAdminId = null;
+    function openAdminEditModal(adminId) {
+      var admin = (currentTenant.admins || []).find(function (a) { return a.id === adminId; });
+      if (!admin) return;
+      editingAdminId = adminId;
+      document.getElementById('editAdminName').value = admin.name;
+      document.getElementById('editAdminPhone').value = admin.phone;
+      document.getElementById('editAdminEmail').value = admin.email || '';
+      document.getElementById('editAdminPassword').value = '';
+      document.getElementById('adminEditModal').classList.add('show');
+    }
+    function closeAdminEditModal() {
+      document.getElementById('adminEditModal').classList.remove('show');
+      editingAdminId = null;
+    }
+    function submitAdminEdit() {
+      var name = document.getElementById('editAdminName').value.trim();
+      var phone = document.getElementById('editAdminPhone').value.trim();
+      if (!name || !phone) {
+        showToast('姓名和手机号不能为空', 'warning');
+        return;
+      }
+      var admin = (currentTenant.admins || []).find(function (a) { return a.id === editingAdminId; });
+      if (admin) {
+        admin.name = name;
+        admin.phone = phone;
+        admin.email = document.getElementById('editAdminEmail').value.trim();
+        var pwd = document.getElementById('editAdminPassword').value.trim();
+        if (pwd) {
+          admin.password = pwd;
+        }
+      }
+      // sync to tenant admin summary
+      if (currentTenant.admin && currentTenant.admin.id === editingAdminId) {
+        currentTenant.admin.name = name;
+        currentTenant.admin.phone = phone;
+      }
+      closeAdminEditModal();
+      renderAdminTable();
+      renderBasicDetail();
+      showToast('主管理员信息已更新' + (document.getElementById('editAdminPassword').value.trim() ? '，密码已重置' : ''), 'success');
+    }
+
+    // ===== Event delegation: admin view/edit link =====
+    document.getElementById('adminTableBody').addEventListener('click', function (e) {
+      var target = e.target;
+      if (target.tagName === 'A' && target.dataset.action === 'view-admin') {
+        e.preventDefault();
+        var id = parseInt(target.dataset.adminId, 10);
+        openAdminDetailModal(id);
+      }
+      if (target.tagName === 'A' && target.dataset.action === 'edit-admin') {
+        e.preventDefault();
+        var id = parseInt(target.dataset.adminId, 10);
+        openAdminEditModal(id);
+      }
+    });
+
+    // ===== Init =====
+    initTenant();
+    // switch to auth tab if query param present
+    if (getQueryParam('tab') === 'auth') {
+      switchTab('auth');
+    }
+  </script>
+</body>
+</html>

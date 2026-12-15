@@ -1,0 +1,2988 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云链果仓 · 平台端 - CRM租户管理</title>
+  <style>
+/* ===== Design Contract: business-international / Element UI style ===== */
+/* Based on existing system screenshots: blue header (#409EFF), dark sidebar (#304156) */
+
+:root {
+  /* Color tokens */
+  --c-primary: #409EFF;
+  --c-primary-hover: #66b1ff;
+  --c-primary-active: #3a8ee6;
+  --c-primary-light: #ecf5ff;
+  --c-success: #67c23a;
+  --c-success-light: #f0f9eb;
+  --c-warning: #e6a23c;
+  --c-warning-light: #fdf6ec;
+  --c-danger: #f56c6c;
+  --c-danger-light: #fef0f0;
+  --c-info: #909399;
+  --c-info-light: #f4f4f5;
+
+  /* Sidebar dark theme */
+  --sidebar-bg: #304156;
+  --sidebar-text: #bfcbd9;
+  --sidebar-text-active: #ffffff;
+  --sidebar-item-hover: #263445;
+
+  /* Header */
+  --header-bg: #409EFF;
+  --header-text: #ffffff;
+
+  /* Content area */
+  --content-bg: #f0f2f5;
+  --card-bg: #ffffff;
+  --border-color: #e4e7ed;
+  --border-light: #ebeef5;
+  --text-primary: #303133;
+  --text-regular: #606266;
+  --text-secondary: #909399;
+  --text-placeholder: #c0c4cc;
+
+  /* Spacing */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 40px;
+
+  /* Radius */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+
+  /* Layout */
+  --header-h: 50px;
+  --sidebar-w: 200px;
+
+  /* Font */
+  --font-sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, monospace;
+}
+
+/* ===== Reset ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background: var(--content-bg);
+  line-height: 1.5;
+}
+
+/* ===== Header ===== */
+.app-header {
+  height: var(--header-h);
+  background: var(--header-bg);
+  color: var(--header-text);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+}
+.app-header__brand {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 16px; font-weight: 600; margin-right: 24px;
+}
+.app-header__brand .logo {
+  width: 28px; height: 28px; background: rgba(255,255,255,0.15);
+  border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.app-header__nav { display: flex; gap: 2px; }
+.app-header__nav-item {
+  padding: 6px 14px; font-size: 14px; cursor: pointer;
+  border-radius: var(--r-sm); transition: background 0.2s;
+}
+.app-header__nav-item:hover { background: rgba(255,255,255,0.1); }
+.app-header__nav-item.active { background: rgba(255,255,255,0.2); font-weight: 500; }
+.app-header__user {
+  margin-left: auto; display: flex; align-items: center; gap: 8px;
+  font-size: 13px;
+}
+.app-header__user .avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+
+/* ===== Sidebar ===== */
+.app-sidebar {
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  overflow-y: auto;
+  z-index: 50;
+}
+.sidebar__group-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #6b7a8d;
+  padding: 8px 20px 4px;
+  letter-spacing: 0.5px;
+}
+.sidebar__item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--sidebar-text);
+}
+.sidebar__item:hover { background: var(--sidebar-item-hover); color: var(--sidebar-text-active); }
+.sidebar__item.active { background: var(--sidebar-item-hover); color: var(--sidebar-text-active); border-right: 3px solid var(--c-primary); }
+.sidebar__item.disabled { color: #5a6477; cursor: not-allowed; }
+.sidebar__item.disabled:hover { background: transparent; }
+.sidebar__divider { height: 1px; background: rgba(255,255,255,0.08); margin: 6px 0; }
+.sidebar__icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.8; }
+
+/* Collapsible nav groups */
+.sidebar__nav-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 20px; font-size: 14px; cursor: pointer; user-select: none;
+  transition: all 0.2s; color: var(--sidebar-text);
+}
+.sidebar__nav-item:hover { background: var(--sidebar-item-hover); color: var(--sidebar-text-active); }
+.sidebar__nav-item.standalone.active { background: var(--sidebar-item-hover); color: var(--sidebar-text-active); border-right: 3px solid var(--c-primary); }
+.sidebar__nav-arrow { font-size: 12px; transition: transform 0.2s; }
+.sidebar__nav-item.expanded .sidebar__nav-arrow { transform: rotate(90deg); }
+.sidebar__sub { overflow: hidden; max-height: 0; transition: max-height 0.25s ease; }
+.sidebar__sub.expanded { max-height: 300px; }
+.sidebar__sub-item {
+  padding: 9px 20px 9px 36px; font-size: 13px; cursor: pointer; transition: all 0.2s;
+  color: var(--sidebar-text);
+}
+.sidebar__sub-item:hover { background: var(--sidebar-item-hover); color: var(--sidebar-text-active); }
+.sidebar__sub-item.active { color: var(--sidebar-text-active); background: var(--sidebar-item-hover); border-right: 3px solid var(--c-primary); }
+
+/* ===== Content area ===== */
+.app-content {
+  margin-left: var(--sidebar-w);
+  margin-top: var(--header-h);
+  padding: 16px;
+  min-height: calc(100vh - var(--header-h));
+}
+.breadcrumb {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;
+}
+.breadcrumb a { color: var(--text-secondary); text-decoration: none; }
+.breadcrumb a:hover { color: var(--c-primary); }
+.breadcrumb__separator { color: var(--text-placeholder); }
+.breadcrumb__back {
+  display: inline-flex; align-items: center; gap: 4px;
+  color: var(--text-secondary); cursor: pointer; text-decoration: none;
+  font-size: 13px; margin-right: 12px; padding: 4px 10px; border-radius: 4px;
+  transition: all 0.2s;
+}
+.breadcrumb__back:hover { color: var(--c-primary); background: #ecf5ff; }
+
+/* ===== Detail toolbar ===== */
+.detail-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.detail-toolbar__title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+.detail-toolbar__actions { display: flex; gap: 8px; }
+
+/* ===== Card ===== */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--r-md);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  margin-bottom: var(--sp-4);
+  overflow: hidden;
+}
+.card__header {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card__body { padding: 20px; }
+
+/* ===== Table ===== */
+.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.data-table th {
+  background: #fafafa;
+  color: var(--text-secondary);
+  font-weight: 500;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-regular);
+}
+.data-table tbody tr:hover { background: #fafafa; }
+.data-table .col-action a { color: var(--c-primary); text-decoration: none; margin-right: 8px; cursor: pointer; }
+.data-table .col-action a:hover { color: var(--c-primary-hover); }
+.data-table .col-action a.danger { color: var(--c-danger); }
+.data-table .col-divider { display: inline-block; width: 1px; height: 12px; background: #e4e7ed; margin: 0 8px; vertical-align: middle; }
+
+/* ===== Tags / Badges ===== */
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 12px;
+  border-radius: var(--r-sm);
+  line-height: 1.4;
+}
+.tag--success { background: var(--c-success-light); color: var(--c-success); }
+.tag--warning { background: var(--c-warning-light); color: var(--c-warning); }
+.tag--danger { background: var(--c-danger-light); color: var(--c-danger); }
+.tag--info { background: var(--c-info-light); color: var(--c-info); }
+.tag--primary { background: var(--c-primary-light); color: var(--c-primary); }
+.tag--neutral { background: #f0f2f5; color: var(--text-secondary); }
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 7px 16px;
+  font-size: 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  color: var(--text-regular);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn:hover { color: var(--c-primary); border-color: var(--c-primary-light); background: var(--c-primary-light); }
+.btn--primary { background: var(--c-primary); color: #fff; border-color: var(--c-primary); }
+.btn--primary:hover { background: var(--c-primary-hover); border-color: var(--c-primary-hover); color: #fff; }
+.btn--danger { background: var(--c-danger); color: #fff; border-color: var(--c-danger); }
+.btn--danger:hover { background: #f78989; border-color: #f78989; color: #fff; }
+.btn--text { border: none; background: none; color: var(--c-primary); padding: 4px 8px; }
+.btn--text:hover { background: var(--c-primary-light); }
+.btn--sm { padding: 5px 10px; font-size: 12px; }
+
+/* ===== Modal / Dialog ===== */
+.modal-overlay {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--card-bg);
+  border-radius: var(--r-md);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  width: 520px;
+  max-width: 90%;
+  max-height: 85vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.modal--wide { width: 720px; }
+.modal__header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 16px;
+  font-weight: 600;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.modal__header .close { cursor: pointer; font-size: 20px; color: var(--text-secondary); }
+.modal__body { padding: 20px; overflow-y: auto; }
+.modal__footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-light);
+  display: flex; justify-content: flex-end; gap: 8px;
+}
+
+/* ===== Form ===== */
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block; font-size: 14px; color: var(--text-primary);
+  margin-bottom: 6px;
+}
+.form-group label .req { color: var(--c-danger); }
+.form-input, .form-select {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--r-sm);
+  color: var(--text-primary);
+  background: var(--card-bg);
+  transition: border-color 0.2s;
+}
+.form-input:focus, .form-select:focus {
+  outline: none;
+  border-color: var(--c-primary);
+}
+.form-input::placeholder { color: var(--text-placeholder); }
+.form-row { display: flex; gap: 16px; }
+.form-row .form-group { flex: 1; }
+
+/* ===== Annotation / Logic Note ===== */
+.annotation {
+  background: #fffbe6;
+  border: 1px solid #ffe58f;
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.annotation__icon {
+  width: 18px; height: 18px; flex-shrink: 0;
+  background: #faad14; color: #fff; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+}
+.annotation strong { color: var(--text-primary); }
+.annotation p { margin: 0; color: var(--text-regular); }
+
+/* annotation toggle */
+.annotation-toggle {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 13px; color: var(--c-primary); cursor: pointer;
+  margin-bottom: 8px;
+}
+.annotations.hidden .annotation { display: none; }
+
+/* ===== Checkbox table ===== */
+.checkbox-cell { width: 36px; text-align: center; }
+.data-table .checkbox-cell input[type="checkbox"] { cursor: pointer; }
+
+/* ===== Detail info grid ===== */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px 24px;
+}
+.info-vertical {
+  display: flex; flex-direction: column; gap: 16px;
+}
+.info-vertical .info-item { display: flex; flex-direction: row; align-items: flex-start; gap: 12px; }
+.info-vertical .info-item__label { width: 120px; flex-shrink: 0; text-align: right; }
+.info-vertical .info-item__value { flex: 1; }
+.info-item {
+  display: flex; flex-direction: column; gap: 4px;
+}
+.info-item__label { font-size: 12px; color: var(--text-secondary); }
+.info-item__value { font-size: 14px; color: var(--text-primary); }
+
+/* ===== Tabs ===== */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border-color); margin-bottom: 16px; }
+.tab {
+  padding: 8px 20px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.2s;
+}
+.tab:hover { color: var(--c-primary); }
+.tab.active { color: var(--c-primary); border-bottom-color: var(--c-primary); font-weight: 500; }
+
+/* ===== Toast ===== */
+.toast {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  border-radius: var(--r-sm);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  padding: 10px 20px;
+  font-size: 14px;
+  z-index: 300;
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+.toast.show { display: flex; animation: fadeIn 0.3s; }
+.toast--success { border-left: 4px solid var(--c-success); }
+.toast--warning { border-left: 4px solid var(--c-warning); }
+.toast--error { border-left: 4px solid var(--c-danger); }
+@keyframes fadeIn { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ===== Empty state ===== */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* ===== Update badge（本次变动标记） ===== */
+.update-badge {
+  display: inline-block;
+  padding: 0 5px;
+  margin-left: 6px;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: #fa8c16;
+  border-radius: 2px;
+  vertical-align: middle;
+  animation: badge-pulse 1.8s ease-in-out infinite;
+}
+.update-badge::before { content: '更新'; }
+@keyframes badge-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(250, 140, 22, 0.5); }
+  50% { box-shadow: 0 0 0 4px rgba(250, 140, 22, 0); }
+}
+
+/* 一级菜单变动圆点（更精准定位变动所在分组） */
+.update-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: #fa8c16;
+  vertical-align: middle;
+  animation: badge-pulse 1.8s ease-in-out infinite;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .app-header__nav { display: none; }
+  .app-sidebar { width: 160px; }
+  .app-content { margin-left: 160px; }
+  .modal { width: 95%; }
+  .info-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== 风险清单弹窗：表单整体收窄并水平居中 ===== */
+#riskFormModal .modal__body > h4,
+#riskFormModal .modal__body > .form-group,
+#riskFormModal .modal__body > #rlDemoBar,
+#riskFormModal .modal__body > #fContactsContainer,
+#riskFormModal .modal__body > #fAddContactBar,
+#riskFormModal .modal__body > #fAttachmentBox,
+#riskDetailModal .info-grid {
+  max-width: 480px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* 联系人行：按 150:180:250 比例分配（联系人/电话/身份证号），右边缘与整体对齐；
+   删除按钮列退出分宽、不换行 */
+#riskFormModal #fContactsContainer .contact-row { gap: 12px; }
+#riskFormModal #fContactsContainer .contact-row .form-group:nth-child(1) { flex: 14; }
+#riskFormModal #fContactsContainer .contact-row .form-group:nth-child(2) { flex: 18; }
+#riskFormModal #fContactsContainer .contact-row .form-group:nth-child(3) { flex: 25; }
+#riskFormModal #fContactsContainer .contact-row .form-group:nth-child(4) { flex: 0 0 auto; }
+#riskFormModal #fContactsContainer .contact-row .btn { white-space: nowrap; }
+
+  </style>
+</head>
+<body>
+  <!-- ===== App Shell: Header ===== -->
+  <header class="app-header">
+    <div class="app-header__brand">
+      <div class="logo">云</div>
+      <span>云链果仓</span>
+    </div>
+    <nav class="app-header__nav">
+      <div class="app-header__nav-item">系统设置</div>
+      <div class="app-header__nav-item">基础数据</div>
+      <div class="app-header__nav-item">商户中心</div>
+      <div class="app-header__nav-item active" data-menu="open" onclick="showPage('tenant', this)">开放平台</div>
+      <div class="app-header__nav-item">智能平台</div>
+      <div class="app-header__nav-item">AI业务</div>
+      <div class="app-header__nav-item" id="navRiskMgmt" data-menu="risk" onclick="showPage('riskList', this)">风险管理<span class="update-dot"></span></div>
+    </nav>
+    <div class="app-header__user">
+      <div class="avatar">A</div>
+      <span>管理员</span>
+    </div>
+  </header>
+
+  <!-- ===== App Shell: Sidebar ===== -->
+  <aside class="app-sidebar">
+    <!-- ===== Sidebar set: 开放平台 ===== -->
+    <div class="sidebar-set" id="sidebar-open">
+      <div class="sidebar__nav-item" onclick="toggleSidebarGroup(this)">
+        <span>服务</span>
+        <span class="sidebar__nav-arrow">▶</span>
+      </div>
+      <div class="sidebar__sub">
+        <div class="sidebar__sub-item">服务商</div>
+        <div class="sidebar__sub-item">商户服务</div>
+        <div class="sidebar__sub-item">服务管理</div>
+      </div>
+      <div class="sidebar__nav-item" onclick="toggleSidebarGroup(this)">
+        <span>应用</span>
+        <span class="sidebar__nav-arrow">▶</span>
+      </div>
+      <div class="sidebar__sub">
+        <div class="sidebar__sub-item">应用管理</div>
+        <div class="sidebar__sub-item">消息管理</div>
+      </div>
+      <div class="sidebar__nav-item standalone active" data-page="tenant" onclick="showPage('tenant', this)">租户管理<span class="update-dot"></span></div>
+    </div>
+    <!-- ===== Sidebar set: 风险管理 ===== -->
+    <div class="sidebar-set" id="sidebar-risk" style="display:none;">
+      <div class="sidebar__nav-item standalone active" data-page="riskList" onclick="showPage('riskList', this)">客户/供应商风险清单<span class="update-dot"></span></div>
+      <div class="sidebar__nav-item standalone" data-page="riskLog" onclick="showPage('riskLog', this)">风险清单变更记录<span class="update-dot"></span></div>
+      <div class="sidebar__nav-item standalone" data-page="whitelist" onclick="showPage('whitelist', this)">白名单商户设置<span class="update-dot"></span></div>
+      <!-- 合伙人清算名单（暂时隐藏）
+      <div class="sidebar__nav-item standalone" data-page="partner" onclick="showPage('partner', this)">合伙人清算名单<span class="update-dot"></span></div>
+      -->
+    </div>
+  </aside>
+
+  <!-- ===== Main Content ===== -->
+  <main class="app-content">
+    <!-- ===== Page: 租户管理 ===== -->
+    <div class="page" id="page-tenant" style="display:block;">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="#">首页</a>
+      <span class="breadcrumb__separator">/</span>
+      <span>租户管理</span>
+    </div>
+
+    <!-- Tenant list card -->
+    <div class="card">
+      <div class="card__header">
+        <span>租户管理</span>
+        <button class="btn btn--primary btn--sm" onclick="openCreateModal()">+ 新建租户</button>
+      </div>
+      <div class="card__body">
+        <!-- Data table -->
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>租户名称</th>
+              <th>类型</th>
+              <th>主管理员</th>
+              <th>授权服务数</th>
+              <th>状态</th>
+              <th>创建时间</th>
+              <th>创建人</th>
+              <th>更新时间</th>
+              <th>更新人</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="tenantTableBody">
+            <!-- rows rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+    </div><!-- /page-tenant -->
+
+    <!-- ============================= Risk List ============================= -->
+    <div class="page" id="page-risk-list" style="display:none;">
+      <div class="breadcrumb">
+        <a href="javascript:void(0)" onclick="showPage('tenant')">首页</a>
+        <span class="breadcrumb__separator">/</span>
+        <span>客户/供应商风险清单</span>
+      </div>
+
+      <div class="detail-toolbar">
+        <div class="detail-toolbar__title">客户/供应商风险清单</div>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <span>筛选条件</span>
+        </div>
+        <div class="card__body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>区域</label>
+              <input class="form-input" id="rl-filterArea" placeholder="请输入区域">
+            </div>
+            <div class="form-group">
+              <label>主体名称</label>
+              <input class="form-input" id="rl-filterEntity" placeholder="请输入主体名称（全局记录输入：全局）">
+            </div>
+            <div class="form-group">
+              <label>客户名称</label>
+              <input class="form-input" id="rl-filterCustName" placeholder="请输入客户名称">
+            </div>
+            <div class="form-group">
+              <label>证件号码</label>
+              <input class="form-input" id="rl-filterCertNo" placeholder="请输入证件号码">
+            </div>
+            <div class="form-group">
+              <label>客户汇总名</label>
+              <input class="form-input" id="rl-filterCustSummary" placeholder="请输入客户汇总名">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>客户类型</label>
+              <select class="form-select" id="rl-filterCustType">
+                <option value="">全部</option>
+                <option value="企业">企业</option>
+                <option value="个体工商户">个体工商户</option>
+                <option value="个人">个人</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>风险分级</label>
+              <select class="form-select" id="rl-filterRiskLevel">
+                <option value="">全部</option>
+                <option value="恶劣">恶劣</option>
+                <option value="普通">普通</option>
+                <option value="无风险">无风险</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>涉及金额</label>
+              <select class="form-select" id="rl-filterAmount">
+                <option value="">全部</option>
+                <option value="10万以内">10万以内</option>
+                <option value="11-50万">11-50万</option>
+                <option value="51-100万">51-100万</option>
+                <option value="101万以上">101万以上</option>
+                <option value="无">无</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>创建时间</label>
+              <div class="form-row" style="gap:8px;">
+                <input type="date" class="form-input" id="rl-filterDateStart">
+                <input type="date" class="form-input" id="rl-filterDateEnd">
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+            <button class="btn btn--primary" onclick="rlHandleSearch()">查询</button>
+            <button class="btn" onclick="rlHandleReset()">重置</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <span>风险客户列表</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="btn btn--primary" onclick="openAddModal()">+ 新增</button>
+            <button class="btn" onclick="openImportModal()">导入</button>
+            <button class="btn" onclick="exportRiskList()">导出</button>
+            <button class="btn" onclick="refreshList()">刷新</button>
+          </div>
+        </div>
+        <div class="card__body" style="padding:0;overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID编号</th>
+                <th>区域</th>
+                <th>客户汇总名</th>
+                <th>主体名称</th>
+                <th>客户名称</th>
+                <th>证件号码</th>
+                <th>客户类型</th>
+                <th>涉及金额</th>
+                <th>风险分级</th>
+                <th>生效等级</th>
+                <th>更新时间</th>
+                <th>更新人</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="rl-riskTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================= 合伙人清算名单 ============================= -->
+    <div class="page" id="page-partner" style="display:none;">
+      <div class="breadcrumb">
+        <a href="javascript:void(0)" onclick="showPage('tenant')">首页</a>
+        <span class="breadcrumb__separator">/</span>
+        <span>合伙人清算名单</span>
+      </div>
+
+      <div class="detail-toolbar">
+        <div class="detail-toolbar__title">合伙人清算名单</div>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <span>筛选条件</span>
+        </div>
+        <div class="card__body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>合伙人名称</label>
+              <input class="form-input" id="pl-filterName" placeholder="请输入合伙人名称">
+            </div>
+            <div class="form-group">
+              <label>证件号码</label>
+              <input class="form-input" id="pl-filterCertNo" placeholder="请输入证件号码">
+            </div>
+            <div class="form-group">
+              <label>风险分级</label>
+              <select class="form-select" id="pl-filterRiskLevel">
+                <option value="">全部</option>
+                <option value="恶劣">恶劣</option>
+                <option value="普通">普通</option>
+                <option value="无风险">无风险</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>涉及金额</label>
+              <select class="form-select" id="pl-filterAmount">
+                <option value="">全部</option>
+                <option value="10万以内">10万以内</option>
+                <option value="11-50万">11-50万</option>
+                <option value="51-100万">51-100万</option>
+                <option value="101万以上">101万以上</option>
+                <option value="无">无</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+            <button class="btn btn--primary" onclick="crmShowToast('查询完成，共 0 条','success')">查询</button>
+            <button class="btn" onclick="plHandleReset()">重置</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <span>合伙人清算名单</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="btn btn--primary" onclick="crmShowToast('功能开发中','warning')">+ 新增</button>
+            <button class="btn" onclick="crmShowToast('功能开发中','warning')">导入</button>
+            <button class="btn" onclick="crmShowToast('功能开发中','warning')">导出</button>
+            <button class="btn" onclick="crmShowToast('已刷新','success')">刷新</button>
+          </div>
+        </div>
+        <div class="card__body" style="padding:0;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>清算编号</th>
+                <th>合伙人名称</th>
+                <th>证件号码</th>
+                <th>涉及金额</th>
+                <th>风险分级</th>
+                <th>创建时间</th>
+                <th>更新时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="pl-partnerTbody">
+              <tr><td colspan="8"><div class="empty-state">暂无数据</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================= 白名单商户设置 ============================= -->
+    <div class="page" id="page-whitelist" style="display:none;">
+      <div class="breadcrumb">
+        <a href="javascript:void(0)" onclick="showPage('tenant')">首页</a>
+        <span class="breadcrumb__separator">/</span>
+        <span>白名单商户设置</span>
+      </div>
+
+      <div class="detail-toolbar">
+        <div class="detail-toolbar__title">白名单商户设置</div>
+      </div>
+
+      <div style="background:#fffbe6;border:1px solid #ffe58f;border-radius:6px;padding:10px 16px;margin-bottom:12px;font-size:13px;color:#8c6d1f;line-height:1.8;">
+        <b>规则说明：</b>加入白名单的商户不参与本次风险清单监管；未加入的商户受风险清单监管——风险匹配按证件号码全局生效，同一证件号码存在多条记录时，按最高风险等级执行拦截（恶劣级默认禁用、建档启用明确禁止、开单采购不可选择；普通级建档启用仅做提醒）。
+      </div>
+
+      <!-- 版本切换（两版方案对比，确认后保留其一） -->
+      <!-- ===== 方案A：添加/移除模式 ===== -->
+      <div class="card" id="wlVersionA">
+        <div class="card__header">
+          <span>白名单商户（<span id="wlACount">0</span> 家）</span>
+          <button class="btn btn--primary btn--sm" onclick="openWlPicker()">+ 添加商户</button>
+        </div>
+        <div class="card__body" style="padding:0;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>序号</th>
+                <th>商户编码</th>
+                <th>商户名称</th>
+                <th>加入时间</th>
+                <th>操作人</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="wlABody"></tbody>
+          </table>
+          <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end;padding:12px 16px;font-size:13px;color:#606266;">
+            <button style="min-width:28px;height:28px;padding:0 6px;border:1px solid #dcdfe6;background:#fff;border-radius:4px;cursor:pointer;font-size:13px;color:#c0c4cc;" disabled>‹</button>
+            <button style="min-width:28px;height:28px;padding:0 6px;border:1px solid #1890ff;background:#1890ff;color:#fff;border-radius:4px;cursor:pointer;font-size:13px;">1</button>
+            <button style="min-width:28px;height:28px;padding:0 6px;border:1px solid #dcdfe6;background:#fff;border-radius:4px;cursor:pointer;font-size:13px;color:#c0c4cc;" disabled>›</button>
+            <span style="margin:0 8px;">共 <span id="wlATotal">0</span> 条记录</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal：添加商户（方案A） -->
+      <div class="modal-overlay" id="wlPickerModal">
+        <div class="modal" style="width:520px;">
+          <div class="modal__header"><span>添加商户到白名单</span><span class="close" onclick="document.getElementById('wlPickerModal').classList.remove('show')">×</span></div>
+          <div class="modal__body">
+            <input type="text" id="wlPickerSearch" placeholder="搜索商户编码/名称" oninput="renderWlPickerList()" style="width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid #dcdfe6;border-radius:4px;font-size:13px;margin-bottom:10px;">
+            <div id="wlPickerList" style="height:260px;overflow-y:auto;border:1px solid #e4e7ed;border-radius:6px;"></div>
+          </div>
+          <div class="modal__footer">
+            <button class="btn" onclick="document.getElementById('wlPickerModal').classList.remove('show')">取消</button>
+            <button class="btn btn--primary" onclick="addPickedMerchants()">添加所选</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal：移除白名单商户（二次确认） -->
+      <div class="modal-overlay" id="wlRemoveConfirmModal" onclick="if(event.target===this) closeWlRemoveConfirm()">
+        <div class="modal" style="width:420px;">
+          <div class="modal__header">
+            <span>移除确认</span>
+            <span class="close" onclick="closeWlRemoveConfirm()">&times;</span>
+          </div>
+          <div class="modal__body">
+            <div style="font-size:14px;color:var(--text-regular);line-height:1.6;">
+              确认将「<b id="wlRemoveName"></b>」移出白名单？移除后该商户将重新受风险清单监管。
+            </div>
+          </div>
+          <div class="modal__footer">
+            <button class="btn" onclick="closeWlRemoveConfirm()">取消</button>
+            <button class="btn btn--danger" onclick="submitWlRemove()">确认移除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================= 风险清单变更记录 ============================= -->
+    <div class="page" id="page-risk-log" style="display:none;">
+      <div class="breadcrumb">
+        <a href="javascript:void(0)" onclick="showPage('tenant')">首页</a>
+        <span class="breadcrumb__separator">/</span>
+        <span>风险清单变更记录</span>
+      </div>
+
+      <div class="detail-toolbar">
+        <div class="detail-toolbar__title">风险清单变更记录</div>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <span>筛选条件</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="btn btn--primary btn--sm" onclick="rlLogSearch()">查询</button>
+            <button class="btn btn--sm" onclick="rlLogReset()">重置</button>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>客户名称</label>
+              <input class="form-input" id="rlogFilterCustName" placeholder="请输入客户名称">
+            </div>
+            <div class="form-group">
+              <label>变更人</label>
+              <input class="form-input" id="rlogFilterOperator" placeholder="请输入变更人">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <span>变更记录列表</span>
+        </div>
+        <div class="card__body" style="padding:0;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>序号</th>
+                <th>客户名称</th>
+                <th>变更操作</th>
+                <th>调整原因</th>
+                <th>变更人</th>
+                <th>变更时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="rlogBody"></tbody>
+          </table>
+          <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end;padding:12px 16px;font-size:13px;color:#606266;">
+            <button style="min-width:28px;height:28px;padding:0 6px;border:1px solid #dcdfe6;background:#fff;border-radius:4px;cursor:pointer;font-size:13px;color:#c0c4cc;" disabled>‹</button>
+            <button style="min-width:28px;height:28px;padding:0 6px;border:1px solid #1890ff;background:#1890ff;color:#fff;border-radius:4px;cursor:pointer;font-size:13px;">1</button>
+            <button style="min-width:28px;height:28px;padding:0 6px;border:1px solid #dcdfe6;background:#fff;border-radius:4px;cursor:pointer;font-size:13px;color:#c0c4cc;" disabled>›</button>
+            <span style="margin:0 8px;">共 <span id="rlogTotal">0</span> 条记录</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 变更记录详情弹窗（变更前/变更后对比） -->
+    <div class="modal-overlay" id="rlogDetailModal">
+      <div class="modal modal--wide" style="width:680px;">
+        <div class="modal__header">
+          <span>变更记录详情</span>
+          <span class="close" onclick="closeRlogDetailModal()">×</span>
+        </div>
+        <div class="modal__body">
+          <div class="form-row">
+            <div class="form-group"><label>客户名称</label><div id="rldCustName" style="height:36px;line-height:36px;font-weight:600;">—</div></div>
+            <div class="form-group"><label>变更操作</label><div id="rldOp" style="height:36px;line-height:36px;">—</div></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>变更人</label><div id="rldOperator" style="height:36px;line-height:36px;">—</div></div>
+            <div class="form-group"><label>变更时间</label><div id="rldTime" style="height:36px;line-height:36px;">—</div></div>
+          </div>
+          <div class="form-group" id="rldReasonRow" style="display:none;">
+            <label>调整原因</label>
+            <div style="padding:10px 12px;background:#fff7e6;border:1px solid #ffe7ba;border-radius:6px;color:#d46b08;line-height:1.6;" id="rldReason">—</div>
+          </div>
+          <div style="margin-top:14px;font-weight:600;font-size:13px;margin-bottom:8px;">变更明细（变更前 / 变更后）</div>
+          <table class="data-table">
+            <thead><tr><th style="width:30%;">变更字段</th><th style="width:35%;">变更前</th><th style="width:35%;">变更后</th></tr></thead>
+            <tbody id="rldDiffBody"></tbody>
+          </table>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--sm" onclick="closeRlogDetailModal()">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================= 审批流设置 ============================= -->
+    <div class="page" id="page-approval-flow" style="display:none;">
+      <div class="breadcrumb">
+        <a href="javascript:void(0)" onclick="showPage('tenant')">首页</a>
+        <span class="breadcrumb__separator">/</span>
+        <span>审批流设置</span>
+      </div>
+
+      <div class="detail-toolbar">
+        <div class="detail-toolbar__title">审批流设置</div>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <span>审批流列表</span>
+          <button class="btn btn--primary btn--sm" onclick="openPfApprovalFlowEditModal()">+ 新增</button>
+        </div>
+        <div class="card__body" style="padding:0;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>序号</th>
+                <th>类型</th>
+                <th>业务类型</th>
+                <th>修改日期</th>
+                <th>修改人</th>
+                <th>备注</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="pfApprovalFlowBody"></tbody>
+          </table>
+          <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end;padding:12px 16px;font-size:13px;color:#606266;">
+            <button style="min-width:28px;height:28px;padding:0 6px;border:1px solid #dcdfe6;background:#fff;border-radius:4px;cursor:pointer;font-size:13px;color:#c0c4cc;" disabled>‹</button>
+            <button style="min-width:28px;height:28px;padding:0 6px;border:1px solid #1890ff;background:#1890ff;color:#fff;border-radius:4px;cursor:pointer;font-size:13px;">1</button>
+            <button style="min-width:28px;height:28px;padding:0 6px;border:1px solid #dcdfe6;background:#fff;border-radius:4px;cursor:pointer;font-size:13px;">›</button>
+            <span style="margin:0 8px;">共 <span id="pfAfTotal">0</span> 条记录</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================= 审批列表 ============================= -->
+    <div class="page" id="page-approval-list" style="display:none;">
+      <div class="breadcrumb">
+        <a href="javascript:void(0)" onclick="showPage('tenant')">首页</a>
+        <span class="breadcrumb__separator">/</span>
+        <span>审批列表</span>
+      </div>
+
+      <div class="detail-toolbar">
+        <div class="detail-toolbar__title">审批列表</div>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <span>筛选条件</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="btn btn--primary btn--sm" onclick="searchPfApprovalList()">查询</button>
+            <button class="btn btn--sm" onclick="resetPfApprovalList()">重置</button>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>审批单号</label>
+              <input class="form-input" id="pfApNo" placeholder="请输入审批单号">
+            </div>
+            <div class="form-group">
+              <label>来源名称</label>
+              <input class="form-input" id="pfApSourceName" placeholder="请输入来源名称">
+            </div>
+            <div class="form-group">
+              <label>来源</label>
+              <select class="form-select" id="pfApSource">
+                <option value="">全部</option>
+                <option value="商户端">商户端</option>
+                <option value="信控端">信控端</option>
+                <option value="供应商管理端">供应商管理端</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>业务类型</label>
+              <select class="form-select" id="pfApBizType">
+                <option value="">全部</option>
+                <option value="客户">客户</option>
+                <option value="供应商">供应商</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>状态</label>
+              <select class="form-select" id="pfApStatus">
+                <option value="">全部</option>
+                <option value="审核中">审核中</option>
+                <option value="审核通过">审核通过</option>
+                <option value="已驳回">已驳回</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header"><span>审批列表</span></div>
+        <div class="card__body" style="padding:0;">
+          <div style="overflow-x:auto;">
+          <table class="data-table" style="min-width:1900px;">
+            <thead>
+              <tr>
+                <th>序号</th>
+                <th>审批单号</th>
+                <th>来源</th>
+                <th>来源名称</th>
+                <th>关联单号</th>
+                <th>类型</th>
+                <th>审批摘要</th>
+                <th>审批方式</th>
+                <th>发起人</th>
+                <th>发起时间</th>
+                <th>状态</th>
+                <th>业务类型</th>
+                <th>备注</th>
+                <th>操作人</th>
+                <th>操作时间</th>
+                <th style="position:sticky;right:0;background:#fff;z-index:2;min-width:100px;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="pfApprovalListBody"></tbody>
+          </table>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end;padding:12px 16px;font-size:13px;color:#606266;">
+            <button style="min-width:28px;height:28px;padding:0 6px;border:1px solid #dcdfe6;background:#fff;border-radius:4px;cursor:pointer;font-size:13px;color:#c0c4cc;" disabled>‹</button>
+            <button style="min-width:28px;height:28px;padding:0 6px;border:1px solid #1890ff;background:#1890ff;color:#fff;border-radius:4px;cursor:pointer;font-size:13px;">1</button>
+            <button style="min-width:28px;height:28px;padding:0 6px;border:1px solid #dcdfe6;background:#fff;border-radius:4px;cursor:pointer;font-size:13px;">2</button>
+            <button style="min-width:28px;height:28px;padding:0 6px;border:1px solid #dcdfe6;background:#fff;border-radius:4px;cursor:pointer;font-size:13px;">›</button>
+            <span style="margin:0 8px;">共 <span id="pfApTotal">0</span> 条记录</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== Modal: 新建/编辑租户 ===== -->
+  <div class="modal-overlay" id="createModal">
+    <div class="modal">
+      <div class="modal__header">
+        <span id="createModalTitle">新建租户</span>
+        <span class="close" onclick="closeCreateModal()">×</span>
+      </div>
+      <div class="modal__body">
+        <div class="form-group">
+          <label>租户名称 <span class="req">*</span></label>
+          <input type="text" class="form-input" id="newTenantName" placeholder="请输入租户名称">
+        </div>
+        <div class="form-group">
+          <label>租户类型</label>
+          <select class="form-select" id="newTenantType">
+            <option value="CRM">CRM</option>
+            <option value="SRM">SRM</option>
+            <option value="HRM">HRM</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>主管理员姓名 <span class="req">*</span></label>
+            <input type="text" class="form-input" id="newAdminName" placeholder="请输入主管理员姓名">
+          </div>
+          <div class="form-group">
+            <label>主管理员手机号 <span class="req">*</span></label>
+            <input type="text" class="form-input" id="newAdminPhone" placeholder="请输入主管理员手机号">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>初始密码</label>
+          <input type="password" class="form-input" id="newAdminPassword" placeholder="不填写则使用默认密码 Init@1234">
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeCreateModal()">取消</button>
+        <button class="btn btn--primary" onclick="submitCreate()">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: 确认停用/启用 ===== -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal" style="width:420px">
+      <div class="modal__header">
+        <span id="confirmTitle">确认停用</span>
+        <span class="close" onclick="closeConfirmModal()">×</span>
+      </div>
+      <div class="modal__body">
+        <p id="confirmText" style="line-height:1.6">确认停用该租户？停用后该租户下所有子账号将级联停用。</p>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeConfirmModal()">取消</button>
+        <button class="btn btn--danger" id="confirmBtn">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Risk List: 新增/编辑风险客户 -->
+  <div class="modal-overlay" id="riskFormModal" onclick="if(event.target===this) closeRiskFormModal()">
+    <div class="modal modal--wide">
+      <div class="modal__header">
+        <span id="riskFormTitle">新增风险客户</span>
+        <span class="close" onclick="closeRiskFormModal()">&times;</span>
+      </div>
+      <div class="modal__body">
+        <input type="hidden" id="riskEditId">
+
+        <div id="rlDemoBar" style="background:#f0f5ff;border:1px solid #d6e4ff;border-radius:6px;padding:8px 12px;margin-bottom:14px;font-size:12px;color:#3d6ddb;display:flex;align-items:center;gap:14px;">
+          <span style="font-weight:600;">演示数据：</span>
+          <a style="cursor:pointer;text-decoration:underline;" onclick="fillDemoExisting()">填入已有数据（证件号码在清单中，自动带出）</a>
+        </div>
+
+        <h4 style="font-size:14px;font-weight:600;margin-bottom:16px;padding-bottom:6px;border-bottom:1px solid var(--border-light);">客户信息</h4>
+        <div class="form-group">
+          <label>证件号码 <span class="req">*</span></label>
+          <input class="form-input" id="fCertNo" placeholder="请输入证件号码" onblur="rlCheckCertNo()">
+        </div>
+        <div class="form-group">
+          <label>客户名称 <span class="req">*</span></label>
+          <input class="form-input" id="fCustName" placeholder="请输入客户名称">
+        </div>
+        <div class="form-group">
+          <label>客户类型 <span class="req">*</span></label>
+          <select class="form-select" id="fCustType" onchange="onCustTypeChange()">
+            <option value="">请选择</option>
+            <option value="企业">企业</option>
+            <option value="个体工商户">个体工商户</option>
+            <option value="个人">个人</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>证件名称 <span class="req">*</span></label>
+          <input class="form-input" id="fCertType" readonly placeholder="根据客户类型自动填充" style="background:#f5f5f5;">
+        </div>
+        <div class="form-group" id="fLegalGroup" style="display:none;">
+          <label>法人名称</label>
+          <input class="form-input" id="fLegalPerson" placeholder="请输入法人名称">
+        </div>
+        <div class="form-group" id="fLegalIdGroup" style="display:none;">
+          <label>法人身份证号</label>
+          <input class="form-input" id="fLegalPersonIdCard" placeholder="请输入法人身份证号">
+        </div>
+        <div class="form-group">
+          <label>客户简称</label>
+          <input class="form-input" id="fCustShort" placeholder="请输入客户简称">
+        </div>
+        <div class="form-group">
+          <label>客户汇总名</label>
+          <input class="form-input" id="fCustSummary" placeholder="请输入客户汇总名">
+        </div>
+        <div class="form-group">
+          <label>区域 <span class="req">*</span></label>
+          <input class="form-input" id="fArea" placeholder="请输入区域">
+        </div>
+        <div class="form-group">
+          <label>主体名称</label>
+          <div style="position:relative;">
+            <input class="form-input" id="fEntity" readonly placeholder="请选择" style="background:#f5f5f5;padding-right:92px;cursor:pointer;" onclick="openRlMerchantPicker()">
+            <span id="fEntityClear" onclick="clearRlMerchant()" title="取消选择" style="display:none;position:absolute;right:80px;top:50%;transform:translateY(-50%);cursor:pointer;color:#909399;font-size:16px;line-height:1;">×</span>
+            <a onclick="event.stopPropagation();openRlMerchantPicker()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--accent);font-size:13px;">选择商户</a>
+          </div>
+        </div>
+
+        <h4 style="font-size:14px;font-weight:600;margin:20px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border-light);">联系人信息</h4>
+        <div id="fContactsContainer"></div>
+        <div id="fAddContactBar" style="margin-top:8px;">
+          <button type="button" class="btn btn--sm" onclick="addContactRow()">+ 添加联系人</button>
+        </div>
+
+        <h4 style="font-size:14px;font-weight:600;margin:20px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border-light);">实际情况</h4>
+        <div class="form-group">
+          <label>风险说明 <span class="req">*</span></label>
+          <textarea class="form-input" id="fContent" rows="3" placeholder="请输入风险说明" style="resize:vertical;"></textarea>
+        </div>
+        <div class="form-group">
+          <label>涉及金额 <span class="req">*</span></label>
+          <select class="form-select" id="fAmount">
+            <option value="">请选择</option>
+            <option value="10万以内">10万以内</option>
+            <option value="11-50万">11-50万</option>
+            <option value="51-100万">51-100万</option>
+            <option value="101万以上">101万以上</option>
+            <option value="无">无</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>风险分级 <span class="req">*</span></label>
+          <select class="form-select" id="fRiskLevel">
+            <option value="">请选择</option>
+            <option value="恶劣">恶劣</option>
+            <option value="普通">普通</option>
+            <option value="无风险">无风险</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>备注</label>
+          <textarea class="form-input" id="fRemark" rows="2" placeholder="请输入备注" style="resize:vertical;"></textarea>
+        </div>
+        <div class="form-group" id="fAdjustReasonGroup" style="display:none;">
+          <label>调整原因 <span class="req">*</span></label>
+          <textarea class="form-input" id="fAdjustReason" rows="2" placeholder="请输入调整原因" style="resize:vertical;"></textarea>
+        </div>
+
+        <h4 style="font-size:14px;font-weight:600;margin:20px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border-light);">附件</h4>
+        <div id="fAttachmentBox" style="border:1px dashed var(--border-color);border-radius:var(--r-sm);padding:24px;text-align:center;color:var(--text-secondary);background:#fafafa;font-size:13px;">
+          点击或拖拽上传
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeRiskFormModal()">取消</button>
+        <button class="btn btn--primary" onclick="submitRiskForm()">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Risk List: 风险客户详情 -->
+  <div class="modal-overlay" id="riskDetailModal" onclick="if(event.target===this) closeDetailModal()">
+    <div class="modal modal--wide">
+      <div class="modal__header">
+        <span>风险客户详情</span>
+        <span class="close" onclick="closeDetailModal()">&times;</span>
+      </div>
+      <div class="modal__body" id="riskDetailBody"></div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeDetailModal()">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Risk List: 导入弹窗 -->
+  <div class="modal-overlay" id="importModal" onclick="if(event.target===this) closeImportModal()">
+    <div class="modal" style="width:520px;">
+      <div class="modal__header">
+        <span>导入风险客户</span>
+        <span class="close" onclick="closeImportModal()">&times;</span>
+      </div>
+      <div class="modal__body">
+        <div style="margin-bottom:20px;">
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">请先下载导入模板，按模板格式填写后上传。</p>
+          <button class="btn" onclick="downloadImportTemplate()">
+            <span>下载导入模板</span>
+          </button>
+        </div>
+        <div style="border:2px dashed var(--border);border-radius:8px;padding:32px 16px;text-align:center;cursor:pointer;" id="importDropZone" onclick="document.getElementById('importFileInput').click()">
+          <div style="font-size:32px;color:var(--text-placeholder);margin-bottom:8px;">+</div>
+          <p style="font-size:13px;color:var(--text-secondary);margin:0;">点击上传或拖拽文件到此处</p>
+          <p style="font-size:12px;color:var(--text-placeholder);margin:4px 0 0;">支持 .xlsx, .xls, .csv 格式，文件大小不超过 10MB</p>
+          <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleImportFile(this)">
+        </div>
+        <div id="importFileName" style="margin-top:12px;display:none;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-secondary);border-radius:6px;">
+            <span id="importFileNameText" style="font-size:13px;"></span>
+            <button class="btn btn--sm" onclick="clearImportFile()">删除</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeImportModal()">取消</button>
+        <button class="btn btn--primary" onclick="confirmImport()">确认导入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Risk List: 解除风险确认 -->
+  <div class="modal-overlay" id="releaseModal" onclick="if(event.target===this) closeReleaseModal()">
+    <div class="modal">
+      <div class="modal__header">
+        <span>解除风险确认</span>
+        <span class="close" onclick="closeReleaseModal()">&times;</span>
+      </div>
+      <div class="modal__body">
+        <div style="font-size:13px;color:var(--text-regular);line-height:1.6;margin-bottom:12px;padding:8px 12px;background:#f5f7fa;border-radius:6px;">
+          <div>客户汇总名：<b id="relSummary">—</b>　客户名称：<b id="relCustName">—</b></div>
+          <div>证件号码：<b id="relCertNo">—</b></div>
+          <div>当前主体：<b id="relEntity">—</b>（风险分级：<b id="relLevel">—</b>）</div>
+          <div>该证件号码下共有 <b id="relCount">1</b> 条风险记录</div>
+        </div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">请选择解除方式：</div>
+        <label style="display:block;font-size:13px;margin-bottom:10px;padding:8px 12px;border:1px solid var(--border-color);border-radius:6px;cursor:pointer;">
+          <input type="radio" name="releaseScope" value="current" checked onchange="toggleReleaseTip()">
+          仅解除当前主体（<span id="relEntity2">—</span>）
+          <span id="releaseCurrentTip" style="display:block;color:var(--text-secondary);font-size:12px;margin-top:4px;"></span>
+        </label>
+        <label style="display:block;font-size:13px;margin-bottom:12px;padding:8px 12px;border:1px solid var(--border-color);border-radius:6px;cursor:pointer;">
+          <input type="radio" name="releaseScope" value="all" onchange="toggleReleaseTip()">
+          解除全部主体（该证件号码下全部 <span id="relCount2">1</span> 条记录）
+          <span style="display:block;color:var(--text-secondary);font-size:12px;margin-top:4px;">彻底移出风险监管，三端不再拦截；禁用状态保持不变，如需启用请在对应端操作</span>
+        </label>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeReleaseModal()">取消</button>
+        <button class="btn btn--primary" onclick="submitRelease()">确认解除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Risk List: 商户选择弹窗（主体名称，从系统商户中单选） -->
+  <div class="modal-overlay" id="rlMerchantPickerModal" onclick="if(event.target===this) closeRlMerchantPicker()">
+    <div class="modal" style="width:520px;">
+      <div class="modal__header"><span>选择主体名称</span><span class="close" onclick="closeRlMerchantPicker()">×</span></div>
+      <div class="modal__body">
+        <input type="text" id="rlPickerSearch" placeholder="搜索商户名称" oninput="renderRlMerchantPicker()" style="width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid #dcdfe6;border-radius:4px;font-size:13px;margin-bottom:10px;">
+        <div id="rlPickerList" style="height:280px;overflow-y:auto;border:1px solid #e4e7ed;border-radius:6px;"></div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closeRlMerchantPicker()">取消</button>
+        <button class="btn btn--primary" onclick="confirmRlMerchantPick()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: 审批流设置 新增/编辑（平台端，仅风险客户审批） ===== -->
+  <div class="modal-overlay" id="pfApprovalFlowEditModal" onclick="if(event.target===this) closePfApprovalFlowEditModal()">
+    <div class="modal" style="width:520px;">
+      <div class="modal__header"><span id="pfAfeTitle">新增审批流</span><span class="close" onclick="closePfApprovalFlowEditModal()">×</span></div>
+      <div class="modal__body">
+        <div class="form-row">
+          <div class="form-group">
+            <label><span style="color:#f56c6c;">*</span> 类型</label>
+            <select class="form-select" id="pfAfeType" disabled>
+              <option value="风险客户审批" selected>风险客户审批</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label><span style="color:#f56c6c;">*</span> 业务类型</label>
+            <select class="form-select" id="pfAfeBizType">
+              <option value="">请选择业务类型</option>
+              <option value="客户">客户</option>
+              <option value="供应商">供应商</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>设置审核人</label>
+            <div style="display:flex;align-items:center;gap:16px;">
+              <label style="font-size:13px;display:flex;align-items:center;gap:4px;"><input type="radio" name="pfAfeReviewerType" value="assigned" checked onchange="togglePfAfeReviewer()"> 指定成员</label>
+              <label style="font-size:13px;display:flex;align-items:center;gap:4px;"><input type="radio" name="pfAfeReviewerType" value="self" onchange="togglePfAfeReviewer()"> 发起人自选</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-row" id="pfAfeReviewerField">
+          <div class="form-group">
+            <label><span style="color:#f56c6c;">*</span> 审核人</label>
+            <select class="form-select" id="pfAfeReviewer">
+              <option value="">请选择审核人</option>
+              <option value="平台管理员">平台管理员</option>
+              <option value="风控专员A">风控专员A</option>
+              <option value="风控专员B">风控专员B</option>
+              <option value="风控主管">风控主管</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label><span style="color:#f56c6c;">*</span> 审批方式</label>
+            <select class="form-select" id="pfAfeMethod">
+              <option value="">请选择审批方式</option>
+              <option value="或签">或签（一名审批人同意或拒绝）</option>
+              <option value="会签">会签（所有审批人同意）</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>备注</label>
+            <textarea class="form-input" id="pfAfeRemark" placeholder="选填" rows="3" style="resize:vertical;"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn" onclick="closePfApprovalFlowEditModal()">取消</button>
+        <button class="btn btn--primary" onclick="savePfApprovalFlow()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Toast ===== -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ===== Scripts ===== -->
+  <script>
+// ===== Mock Data =====
+// Centralized mock data shared across all pages
+
+const DB = {
+  // XRM 租户列表
+  tenants: [
+    {
+      id: 1,
+      name: '全区CRM',
+      type: 'CRM',
+      status: 'enabled',
+      admin: { name: '张明', phone: '138****1234' },
+      serviceCount: 4,
+      services: [
+        { id: 1, name: '沈阳信控', bindStatus: 'active', bindTime: '2026-09-01 10:30:00', confirmTime: '2026-09-02 14:20:00', expireTime: '2027-09-01', operator: 'admin' },
+        { id: 2, name: '丹东信控', bindStatus: 'pending', bindTime: '2026-09-15 09:00:00', confirmTime: null, expireTime: '2027-09-15', operator: 'admin' },
+        { id: 3, name: '盘锦信控', bindStatus: 'active', bindTime: '2026-09-01 10:35:00', confirmTime: '2026-09-02 15:00:00', expireTime: '2027-09-01', operator: 'admin' },
+        { id: 6, name: '葫芦岛信控', bindStatus: 'expired', bindTime: '2025-09-20 11:00:00', confirmTime: '2025-09-21 09:30:00', expireTime: '2026-09-10', operator: 'admin' }
+      ],
+      createdAt: '2026-09-01',
+      createdBy: '系统管理员',
+      updatedAt: '2026-09-15',
+      updatedBy: '系统管理员',
+      admins: [
+        { id: 1, name: '张明', role: '主管理员', phone: '138****1234', status: 'enabled', createdAt: '2026-09-01 10:30:00', lastLogin: '2026-09-18 08:15:00', email: 'zhangming@example.com', desc: '租户创建时由平台端分配的主管理员' },
+        { id: 2, name: '李娜', role: '子账号', phone: '139****5678', status: 'enabled', createdAt: '2026-09-03 14:00:00', lastLogin: '2026-09-17 16:30:00', email: 'lina@example.com', desc: '由主管理员创建，负责沈阳信控区域数据' },
+        { id: 3, name: '王强', role: '子账号', phone: '137****9012', status: 'enabled', createdAt: '2026-09-05 09:20:00', lastLogin: '2026-09-16 10:00:00', email: 'wangqiang@example.com', desc: '由主管理员创建，负责丹东信控区域数据' },
+        { id: 4, name: '赵磊', role: '子账号', phone: '136****3456', status: 'disabled', createdAt: '2026-09-08 11:00:00', lastLogin: '2026-09-12 09:45:00', email: 'zhaolei@example.com', desc: '已停用，原负责盘锦信控区域数据' }
+      ]
+    },
+    {
+      id: 2,
+      name: '华北区CRM',
+      type: 'CRM',
+      status: 'enabled',
+      admin: { name: '李伟', phone: '139****5678' },
+      serviceCount: 2,
+      services: [
+        { id: 4, name: '北京信控', bindStatus: 'active', bindTime: '2026-09-05 11:00:00', confirmTime: '2026-09-06 09:30:00', expireTime: '2027-09-05', operator: 'admin' },
+        { id: 5, name: '天津信控', bindStatus: 'active', bindTime: '2026-09-05 11:10:00', confirmTime: '2026-09-06 10:00:00', expireTime: '2027-09-05', operator: 'admin' }
+      ],
+      createdAt: '2026-09-05',
+      createdBy: '系统管理员',
+      updatedAt: '2026-09-06',
+      updatedBy: '系统管理员'
+    },
+    {
+      id: 3,
+      name: '华南区CRM',
+      type: 'CRM',
+      status: 'enabled',
+      admin: { name: '王芳', phone: '137****9012' },
+      serviceCount: 0,
+      services: [],
+      createdAt: '2026-09-10',
+      createdBy: '系统管理员',
+      updatedAt: '2026-09-10',
+      updatedBy: '系统管理员'
+    },
+    {
+      id: 4,
+      name: '测试租户',
+      type: 'CRM',
+      status: 'disabled',
+      admin: { name: '赵磊', phone: '136****3456' },
+      serviceCount: 0,
+      services: [],
+      createdAt: '2026-09-12',
+      createdBy: '测试员',
+      updatedAt: '2026-09-14',
+      updatedBy: '测试员'
+    }
+  ],
+
+  // 全部信控服务列表（用于授权时选择）
+  allServices: [
+    { id: 1, name: '沈阳信控', xrmLinked: true, xrmTenantId: 1, xrmTenantName: '全区CRM' },
+    { id: 2, name: '丹东信控', xrmLinked: true, xrmTenantId: 1, xrmTenantName: '全区CRM' },
+    { id: 3, name: '盘锦信控', xrmLinked: true, xrmTenantId: 1, xrmTenantName: '全区CRM' },
+    { id: 4, name: '北京信控', xrmLinked: true, xrmTenantId: 2, xrmTenantName: '华北区CRM' },
+    { id: 5, name: '天津信控', xrmLinked: true, xrmTenantId: 2, xrmTenantName: '华北区CRM' },
+    { id: 6, name: '葫芦岛信控', xrmLinked: true, xrmTenantId: 1, xrmTenantName: '全区CRM' },
+    { id: 7, name: '大连信控', xrmLinked: false, xrmTenantId: null, xrmTenantName: null },
+    { id: 8, name: '营口信控', xrmLinked: false, xrmTenantId: null, xrmTenantName: null },
+    { id: 9, name: '锦州信控', xrmLinked: false, xrmTenantId: null, xrmTenantName: null }
+  ],
+
+  // 信控服务端 - "我的租户"数据（以沈阳信控视角）
+  myTenants: [
+    {
+      id: 1, tenantName: '全区CRM', tenantType: 'CRM',
+      bindTime: '2026-09-01 10:30:00', bindStatus: 'bound',
+      confirmTime: '2026-09-02 14:20:00', authStatus: 'authorized',
+      expireTime: '2027-09-01', authorizer: '信控测试3'
+    },
+    {
+      id: 2, tenantName: '华北区CRM', tenantType: 'CRM',
+      bindTime: '2026-09-15 09:00:00', bindStatus: 'bound',
+      confirmTime: null, authStatus: 'unauthorized',
+      expireTime: '2027-09-15', authorizer: null
+    },
+    {
+      id: 3, tenantName: '测试租户', tenantType: 'CRM',
+      bindTime: '2026-08-20 16:00:00', bindStatus: 'released',
+      confirmTime: '2026-08-21 10:00:00', authStatus: 'authExpired',
+      expireTime: '2026-09-20', authorizer: '信控测试3'
+    }
+  ],
+
+  // 信控服务端 - "我的客户"数据（现有页面数据，参考用）
+  myCustomers: [
+    { id: 1, name: '信控信控', subTime: '2021-03-03 10:30:00', subStatus: 'ordered', expireTime: '2027-12-26', authTime: '2022-06-29 12:00:00', authStatus: 'authorized', authorizer: '信控测试3' },
+    { id: 2, name: '交个朋友', subTime: '2021-03-05 14:00:00', subStatus: 'ordered', expireTime: '2053-12-31', authTime: '2025-11-17 10:00:00', authStatus: 'authorized', authorizer: '门店经理41' },
+    { id: 3, name: '北京大区一部', subTime: '2021-06-15 09:00:00', subStatus: 'expired', expireTime: '2021-06-30', authTime: '2021-06-15 09:30:00', authStatus: 'authExpired', authorizer: 'zhangyale' },
+    { id: 4, name: '北京AAA', subTime: '2024-05-22 11:00:00', subStatus: 'ordered', expireTime: '2028-12-31', authTime: null, authStatus: 'unauthorized', authorizer: null },
+    { id: 5, name: '五福', subTime: '2024-07-04 10:00:00', subStatus: 'ordered', expireTime: '2074-07-04', authTime: null, authStatus: 'unauthorized', authorizer: null },
+    { id: 6, name: '蓝莓产品部', subTime: '2024-07-04 10:30:00', subStatus: 'expired', expireTime: '2024-07-28', authTime: null, authStatus: 'unauthorized', authorizer: null },
+    { id: 7, name: '信控木木', subTime: '2024-07-04 11:00:00', subStatus: 'expired', expireTime: '2025-05-01', authTime: '2024-07-04 12:00:00', authStatus: 'authExpired', authorizer: '信控木木' },
+    { id: 8, name: '商户BB', subTime: '2026-01-30 09:00:00', subStatus: 'ordered', expireTime: '2030-12-31', authTime: '2026-09-14 10:00:00', authStatus: 'authorized', authorizer: 'liang' },
+    { id: 9, name: 'btl123', subTime: '2026-09-14 08:30:00', subStatus: 'ordered', expireTime: '2031-09-14', authTime: '2026-09-14 09:00:00', authStatus: 'authorized', authorizer: 'liang' },
+    { id: 10, name: '商户CC', subTime: '2026-09-14 09:00:00', subStatus: 'ordered', expireTime: '2034-12-31', authTime: '2026-09-14 10:30:00', authStatus: 'authorized', authorizer: 'liang' }
+  ]
+};
+
+// ===== Helpers =====
+function getStatusTag(status) {
+  const map = {
+    'enabled': '<span class="tag tag--success">启用</span>',
+    'disabled': '<span class="tag tag--warning">停用</span>',
+    'canceled': '<span class="tag tag--danger">注销</span>',
+    'pending': '<span class="tag tag--warning">待确认</span>',
+    'active': '<span class="tag tag--success">已生效</span>',
+    'released': '<span class="tag tag--neutral">已解除</span>',
+    'expired': '<span class="tag tag--danger">已过期</span>',
+    'ordered': '<span class="tag tag--success">已订购</span>',
+    'bound': '<span class="tag tag--primary">已绑定</span>',
+    'authorized': '<span class="tag tag--success">已授权</span>',
+    'unauthorized': '<span class="tag tag--warning">未授权</span>',
+    'authExpired': '<span class="tag tag--danger">授权已过期</span>'
+  };
+  return map[status] || status;
+}
+
+function getBindStatusText(status) {
+  const map = { 'pending': '待确认', 'active': '已生效', 'released': '已解除', 'expired': '已过期' };
+  return map[status] || status;
+}
+
+function showToast(msg, type) {
+  type = type || 'success';
+  const toast = document.getElementById('toast');
+  if (!toast) return;
+  toast.className = 'toast toast--' + type + ' show';
+  toast.innerHTML = msg;
+  setTimeout(function() { toast.className = 'toast toast--' + type; }, 2500);
+}
+
+function delay(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
+
+  </script>
+  <script>
+    // ===== Sidebar toggle =====
+    function toggleSidebarGroup(el) {
+      el.classList.toggle('expanded');
+      var sub = el.nextElementSibling;
+      if (sub && sub.classList.contains('sidebar__sub')) {
+        sub.classList.toggle('expanded');
+      }
+    }
+
+    // ===== Render tenant table =====
+    function renderTenantTable() {
+      var tbody = document.getElementById('tenantTableBody');
+      var html = DB.tenants.map(function (t) {
+        var statusTag = getStatusTag(t.status);
+        var isDisabled = t.status === 'disabled';
+        var toggleText = isDisabled ? '启用' : '禁用';
+        var toggleClass = isDisabled ? '' : 'danger';
+        return '<tr data-id="' + t.id + '">' +
+          '<td>' + escapeHtml(t.name) + '</td>' +
+          '<td>' + escapeHtml(t.type) + '</td>' +
+          '<td>' + escapeHtml(t.admin.name) + '<br><span style="font-size:12px;color:#909399">' + escapeHtml(t.admin.phone) + '</span></td>' +
+          '<td>' + t.serviceCount + '</td>' +
+          '<td class="js-status">' + statusTag + '</td>' +
+          '<td>' + escapeHtml(t.createdAt) + '</td>' +
+          '<td>' + escapeHtml(t.createdBy || '') + '</td>' +
+          '<td>' + escapeHtml(t.updatedAt || '') + '</td>' +
+          '<td>' + escapeHtml(t.updatedBy || '') + '</td>' +
+          '<td class="col-action">' +
+            '<a href="tenant-detail.html?id=' + t.id + '">详情</a>' +
+            '<a href="tenant-detail.html?id=' + t.id + '&tab=auth">授权</a>' +
+            '<a data-action="edit" data-id="' + t.id + '">编辑</a>' +
+            '<a class="' + toggleClass + '" data-action="toggle" data-id="' + t.id + '">' + toggleText + '</a>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+      tbody.innerHTML = html;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // ===== Create/Edit tenant modal =====
+    var editingTenantId = null;
+
+    function openCreateModal() {
+      editingTenantId = null;
+      document.getElementById('createModalTitle').textContent = '新建租户';
+      document.getElementById('newTenantName').value = '';
+      document.getElementById('newTenantType').value = 'CRM';
+      document.getElementById('newAdminName').value = '';
+      document.getElementById('newAdminPhone').value = '';
+      document.getElementById('newAdminPassword').value = '';
+      document.getElementById('createModal').classList.add('show');
+    }
+    function openEditModal(id) {
+      var t = DB.tenants.find(function (x) { return x.id === id; });
+      if (!t) return;
+      editingTenantId = id;
+      document.getElementById('createModalTitle').textContent = '编辑租户';
+      document.getElementById('newTenantName').value = t.name;
+      document.getElementById('newTenantType').value = t.type;
+      document.getElementById('newAdminName').value = t.admin.name;
+      document.getElementById('newAdminPhone').value = t.admin.phone;
+      document.getElementById('newAdminPassword').value = '';
+      document.getElementById('createModal').classList.add('show');
+    }
+    function closeCreateModal() {
+      document.getElementById('createModal').classList.remove('show');
+      editingTenantId = null;
+    }
+    function submitCreate() {
+      var name = document.getElementById('newTenantName').value.trim();
+      var adminName = document.getElementById('newAdminName').value.trim();
+      var adminPhone = document.getElementById('newAdminPhone').value.trim();
+      var password = document.getElementById('newAdminPassword').value.trim();
+      if (!name) {
+        showToast('请输入租户名称', 'warning');
+        return;
+      }
+      if (!adminName) {
+        showToast('请输入主管理员姓名', 'warning');
+        return;
+      }
+      if (!adminPhone) {
+        showToast('请输入主管理员手机号', 'warning');
+        return;
+      }
+      // 密码：填写则以填写为准，不填则使用默认初始化密码
+      var effectivePassword = password || 'Init@1234';
+      if (editingTenantId) {
+        var t = DB.tenants.find(function (x) { return x.id === editingTenantId; });
+        if (t) {
+          t.name = name;
+          t.type = document.getElementById('newTenantType').value;
+          t.admin.name = adminName;
+          t.admin.phone = adminPhone;
+          if (password) {
+            t.admin.password = effectivePassword;
+          }
+          t.updatedAt = '2026-09-18';
+          t.updatedBy = '系统管理员';
+        }
+        closeCreateModal();
+        renderTenantTable();
+        showToast('租户编辑成功', 'success');
+      } else {
+        closeCreateModal();
+        showToast('租户创建成功，初始密码：' + effectivePassword, 'success');
+      }
+    }
+
+    // ===== Confirm (stop/enable) modal =====
+    var pendingToggleId = null;
+    var pendingToggleAction = null;
+
+    function openConfirmModal(id, action) {
+      pendingToggleId = id;
+      pendingToggleAction = action;
+      var titleEl = document.getElementById('confirmTitle');
+      var textEl = document.getElementById('confirmText');
+      var btnEl = document.getElementById('confirmBtn');
+      if (action === 'disable') {
+        titleEl.textContent = '确认禁用';
+        textEl.textContent = '确认禁用该租户？禁用后该租户下所有主管理员及子账号将级联停用，租户整体冻结。';
+        btnEl.textContent = '确认禁用';
+        btnEl.className = 'btn btn--danger';
+      } else {
+        titleEl.textContent = '确认启用';
+        textEl.textContent = '确认启用该租户？启用后该租户下账号恢复正常使用。';
+        btnEl.textContent = '确认启用';
+        btnEl.className = 'btn btn--primary';
+      }
+      document.getElementById('confirmModal').classList.add('show');
+    }
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.remove('show');
+      pendingToggleId = null;
+      pendingToggleAction = null;
+    }
+    document.getElementById('confirmBtn').addEventListener('click', function () {
+      var id = pendingToggleId;
+      var action = pendingToggleAction;
+      closeConfirmModal();
+      if (!id) return;
+      // update data status
+      var tenant = DB.tenants.find(function (t) { return t.id === id; });
+      if (tenant) {
+        tenant.status = (action === 'disable') ? 'disabled' : 'enabled';
+      }
+      // update DOM in-place
+      var row = document.querySelector('tr[data-id="' + id + '"]');
+      if (row) {
+        var statusCell = row.querySelector('.js-status');
+        var actionCell = row.querySelector('.col-action');
+        var isDisabled = (action === 'disable');
+        statusCell.innerHTML = getStatusTag(isDisabled ? 'disabled' : 'enabled');
+        var toggleLink = actionCell.querySelector('a[data-action="toggle"]');
+        toggleLink.textContent = isDisabled ? '启用' : '禁用';
+        toggleLink.className = isDisabled ? '' : 'danger';
+      }
+      if (action === 'disable') {
+        showToast('租户已禁用，子账号已级联停用', 'warning');
+      } else {
+        showToast('租户已启用', 'success');
+      }
+    });
+
+    // ===== Event delegation: toggle action =====
+    document.getElementById('tenantTableBody').addEventListener('click', function (e) {
+      var target = e.target;
+      if (target.tagName === 'A' && target.dataset.action === 'toggle') {
+        e.preventDefault();
+        var id = parseInt(target.dataset.id, 10);
+        var tenant = DB.tenants.find(function (t) { return t.id === id; });
+        if (!tenant) return;
+        var action = (tenant.status === 'disabled') ? 'enable' : 'disable';
+        openConfirmModal(id, action);
+      }
+      if (target.tagName === 'A' && target.dataset.action === 'edit') {
+        e.preventDefault();
+        var editId = parseInt(target.dataset.id, 10);
+        openEditModal(editId);
+      }
+    });
+
+    // ===== Init =====
+    renderTenantTable();
+
+    // =========================================================================
+    // Platform multi-page navigation
+    // =========================================================================
+    function showPage(pageName, el) {
+      // Hide all pages
+      document.querySelectorAll('.page').forEach(function (p) { p.style.display = 'none'; });
+      // Show target page
+      if (pageName === 'tenant') {
+        document.getElementById('page-tenant').style.display = 'block';
+      } else if (pageName === 'riskList') {
+        document.getElementById('page-risk-list').style.display = 'block';
+        renderRiskList();
+      } else if (pageName === 'whitelist') {
+        document.getElementById('page-whitelist').style.display = 'block';
+        renderWlPage();
+      } else if (pageName === 'partner') {
+        document.getElementById('page-partner').style.display = 'block';
+      } else if (pageName === 'approvalFlow') {
+        document.getElementById('page-approval-flow').style.display = 'block';
+        renderPfApprovalFlow();
+      } else if (pageName === 'approvalList') {
+        document.getElementById('page-approval-list').style.display = 'block';
+        renderPfApprovalList();
+      } else if (pageName === 'riskLog') {
+        document.getElementById('page-risk-log').style.display = 'block';
+        renderRiskChangeLog();
+      }
+      // Switch sidebar set (开放平台 / 风险管理)
+      var menuSet = (pageName === 'tenant') ? 'open' : 'risk';
+      var sbOpen = document.getElementById('sidebar-open');
+      var sbRisk = document.getElementById('sidebar-risk');
+      if (sbOpen) sbOpen.style.display = (menuSet === 'open') ? '' : 'none';
+      if (sbRisk) sbRisk.style.display = (menuSet === 'risk') ? '' : 'none';
+      // Update top nav active state
+      document.querySelectorAll('.app-header__nav-item').forEach(function (n) { n.classList.remove('active'); });
+      var topNav = document.querySelector('.app-header__nav-item[data-menu="' + menuSet + '"]');
+      if (topNav) topNav.classList.add('active');
+      // Update sidebar standalone active state
+      document.querySelectorAll('.sidebar__nav-item.standalone').forEach(function (n) { n.classList.remove('active'); });
+      var sideItem = document.querySelector('.sidebar__nav-item.standalone[data-page="' + pageName + '"]');
+      if (sideItem) sideItem.classList.add('active');
+    }
+
+    // 合伙人清算名单 - 重置筛选
+    function plHandleReset() {
+      ['pl-filterName','pl-filterCertNo'].forEach(function (id) { var e = document.getElementById(id); if (e) e.value = ''; });
+      ['pl-filterRiskLevel','pl-filterAmount'].forEach(function (id) { var e = document.getElementById(id); if (e) e.value = ''; });
+      crmShowToast('已重置筛选条件', 'success');
+    }
+
+    // =========================================================================
+    // 风险清单变更记录：记录风险清单的每次新增/编辑/解除/导入操作
+    // =========================================================================
+    var riskChangeLog = [
+      { custName: '辽宁某某商贸·广州贤瑞', opType: '新增', reason: '', operator: '张明', time: '2026-08-15 10:30:00', diff: [ { f: '区域', b: '', a: '沈阳' }, { f: '客户名称', b: '', a: '辽宁某某商贸有限公司' }, { f: '证件号码', b: '', a: '91210100MA1234ABC' }, { f: '风险分级', b: '', a: '恶劣' }, { f: '涉及金额', b: '', a: '51-100万' } ] },
+      { custName: '沈阳某某生鲜·沈阳M', opType: '新增', reason: '', operator: '张明', time: '2026-08-20 09:15:00', diff: [ { f: '区域', b: '', a: '沈阳' }, { f: '客户名称', b: '', a: '沈阳某某生鲜超市' }, { f: '风险分级', b: '', a: '恶劣' } ] },
+      { custName: '丹东某某水产·沈阳G', opType: '新增', reason: '', operator: '王强', time: '2026-09-01 14:00:00', diff: [ { f: '区域', b: '', a: '丹东' }, { f: '客户名称', b: '', a: '丹东某某水产加工厂' }, { f: '风险分级', b: '', a: '普通' } ] },
+      { custName: '（批量导入）', opType: '导入', reason: '', operator: '张明', time: '2026-09-05 11:00:00', diff: [ { f: '导入数据', b: '', a: '3 条风险客户（含盘锦某某米业）' } ] },
+      { custName: '刘某某·高碑店C', opType: '新增', reason: '', operator: '李娜', time: '2026-09-08 16:30:00', diff: [ { f: '客户名称', b: '', a: '刘某某' }, { f: '证件类型', b: '', a: '身份证' }, { f: '风险分级', b: '', a: '普通' } ] },
+      { custName: '辽东物流集团·高碑店Z', opType: '编辑', reason: '多次催收未果且有新增诉讼，升级为恶劣级管控', operator: '王强', time: '2026-09-14 15:00:00', diff: [ { f: '风险分级', b: '普通', a: '恶劣' }, { f: '涉及金额', b: '11-50万', a: '51-100万' } ] },
+      { custName: '盘锦某某米业·武汉鑫果季', opType: '编辑', reason: '客户达成还款协议，需同步备注信息', operator: '李娜', time: '2026-09-15 09:30:00', diff: [ { f: '备注', b: '供应商货款逾期3个月', a: '已协商还款计划' } ] },
+      { custName: '沈阳某某生鲜·沈阳M', opType: '编辑', reason: '核对欠款台账后修正涉及金额', operator: '张明', time: '2026-09-12 11:20:00', diff: [ { f: '涉及金额', b: '51-100万', a: '11-50万' } ] },
+      { custName: '丹东某某水产·沈阳G', opType: '解除', reason: '', operator: '王强', time: '2026-09-20 11:00:00', diff: [ { f: '风险分级', b: '普通', a: '无风险' }, { f: '涉及金额', b: '10万以内', a: '无' } ] }
+    ];
+
+    // 变更操作标签
+    function rlogOpTag(t) {
+      var m = { '新增': ['#f6ffed', '#52c41a'], '编辑': ['#e6f7ff', '#1890ff'], '导入': ['#f9f0ff', '#722ed1'], '解除': ['#f4f4f5', '#646a73'] };
+      var c = m[t] || ['#f4f4f5', '#646a73'];
+      return '<span style="display:inline-block;padding:2px 12px;border-radius:10px;font-size:12px;background:' + c[0] + ';color:' + c[1] + ';border:1px solid ' + c[1] + '40;">' + crmEscapeHtml(t) + '</span>';
+    }
+
+    // 新增变更记录（供风险清单操作调用）：opType=新增/编辑/导入/解除，diff=[{f,b,a}]
+    function addRiskChangeLog(custName, opType, reason, diff) {
+      riskChangeLog.push({ custName: custName, opType: opType, reason: reason || '', operator: '系统管理员', time: getNowFull(), diff: diff || [] });
+    }
+
+    function renderRiskChangeLog() {
+      var kwName = document.getElementById('rlogFilterCustName').value.trim();
+      var kwOp = document.getElementById('rlogFilterOperator').value.trim();
+      var list = riskChangeLog.map(function (r, i) { r.__i = i; return r; }).slice().reverse().filter(function (r) {
+        if (kwName && (r.custName || '').indexOf(kwName) === -1) return false;
+        if (kwOp && (r.operator || '').indexOf(kwOp) === -1) return false;
+        return true;
+      });
+      var html = list.map(function (r, i) {
+        return '<tr>' +
+          '<td>' + (i + 1) + '</td>' +
+          '<td>' + crmEscapeHtml(r.custName) + '</td>' +
+          '<td>' + rlogOpTag(r.opType) + '</td>' +
+          '<td>' + (crmEscapeHtml(r.reason) || '—') + '</td>' +
+          '<td>' + crmEscapeHtml(r.operator) + '</td>' +
+          '<td>' + crmEscapeHtml(r.time) + '</td>' +
+          '<td><button class="btn btn--sm" style="padding:2px 12px;font-size:12px;" onclick="showRlogDetail(' + r.__i + ')">详情</button></td>' +
+        '</tr>';
+      }).join('');
+      document.getElementById('rlogBody').innerHTML = html || '<tr><td colspan="7" style="text-align:center;color:#909399;padding:32px;">暂无数据</td></tr>';
+      document.getElementById('rlogTotal').textContent = list.length;
+    }
+
+    // 变更记录详情（含变更前/变更后对比）
+    function showRlogDetail(idx) {
+      var r = riskChangeLog[idx];
+      if (!r) return;
+      document.getElementById('rldCustName').textContent = r.custName;
+      document.getElementById('rldOp').innerHTML = rlogOpTag(r.opType);
+      document.getElementById('rldOperator').textContent = r.operator;
+      document.getElementById('rldTime').textContent = r.time;
+      document.getElementById('rldReasonRow').style.display = r.reason ? '' : 'none';
+      document.getElementById('rldReason').textContent = r.reason || '';
+      var rows = (r.diff || []).map(function (d) {
+        return '<tr>' +
+          '<td style="font-weight:600;">' + crmEscapeHtml(d.f) + '</td>' +
+          '<td style="color:#909399;">' + (d.b ? crmEscapeHtml(d.b) : '—') + '</td>' +
+          '<td style="color:#fa541c;font-weight:600;">' + (d.a ? crmEscapeHtml(d.a) : '—') + '</td>' +
+        '</tr>';
+      }).join('');
+      document.getElementById('rldDiffBody').innerHTML = rows || '<tr><td colspan="3" style="text-align:center;color:#909399;padding:24px;">暂无明细</td></tr>';
+      document.getElementById('rlogDetailModal').classList.add('show');
+    }
+
+    function closeRlogDetailModal() {
+      document.getElementById('rlogDetailModal').classList.remove('show');
+    }
+
+    function rlLogSearch() {
+      renderRiskChangeLog();
+      crmShowToast('查询完成', 'success');
+    }
+
+    function rlLogReset() {
+      document.getElementById('rlogFilterCustName').value = '';
+      document.getElementById('rlogFilterOperator').value = '';
+      renderRiskChangeLog();
+      crmShowToast('已重置筛选条件', 'success');
+    }
+
+    // =========================================================================
+    // 白名单商户设置：加入白名单的商户不参与本次风险清单监管
+    // =========================================================================
+    var whitelistMerchants = [
+      { code: 'M20260001', name: '广州贤瑞', area: '广州', whitelisted: false, addTime: '', operator: '' },
+      { code: 'M20260002', name: '沈阳M', area: '沈阳', whitelisted: true, addTime: '2026-10-11 09:00:00', operator: 'admin' },
+      { code: 'M20260003', name: '沈阳G', area: '沈阳', whitelisted: false, addTime: '', operator: '' },
+      { code: 'M20260004', name: '武汉鑫果季', area: '武汉', whitelisted: false, addTime: '', operator: '' },
+      { code: 'M20260005', name: '高碑店C', area: '高碑店', whitelisted: false, addTime: '', operator: '' },
+      { code: 'M20260006', name: '高碑店Z', area: '高碑店', whitelisted: true, addTime: '2026-10-11 09:00:00', operator: 'admin' },
+      { code: 'M20260007', name: '葫芦岛1店', area: '葫芦岛', whitelisted: false, addTime: '', operator: '' },
+      { code: 'M20260008', name: '葫芦岛2店', area: '葫芦岛', whitelisted: false, addTime: '', operator: '' },
+      { code: 'M20260009', name: '葫芦岛3店', area: '葫芦岛', whitelisted: false, addTime: '', operator: '' },
+      { code: 'M20260010', name: '高碑店佳海信', area: '高碑店', whitelisted: false, addTime: '', operator: '' }
+    ];
+    var wlPickerChecked = {};
+
+    function renderWlPage() {
+      renderWlTableA();
+    }
+
+    // ===== 白名单商户（添加/移除模式） =====
+    function renderWlTableA() {
+      var members = whitelistMerchants.filter(function (m) { return m.whitelisted; });
+      var html = members.map(function (m, i) {
+        return '<tr>' +
+          '<td>' + (i + 1) + '</td>' +
+          '<td>' + crmEscapeHtml(m.code) + '</td>' +
+          '<td>' + crmEscapeHtml(m.name) + '</td>' +
+          '<td>' + (m.addTime || '—') + '</td>' +
+          '<td>' + (m.operator || '—') + '</td>' +
+          '<td><a style="color:#f56c6c;cursor:pointer;" onclick="removeWhitelistItem(\'' + m.code + '\')">移除</a></td>' +
+        '</tr>';
+      }).join('');
+      document.getElementById('wlABody').innerHTML = html || '<tr><td colspan="6" style="text-align:center;color:#909399;padding:32px;">暂无白名单商户，请点击「+ 添加商户」</td></tr>';
+      document.getElementById('wlACount').textContent = members.length;
+      document.getElementById('wlATotal').textContent = members.length;
+    }
+
+    // 移除白名单商户（二次确认）
+    var wlRemoveTargetCode = null;
+    function removeWhitelistItem(code) {
+      wlRemoveTargetCode = code;
+      var m = whitelistMerchants.find(function (x) { return x.code === code; });
+      document.getElementById('wlRemoveName').textContent = m ? m.name : code;
+      document.getElementById('wlRemoveConfirmModal').classList.add('show');
+    }
+    function closeWlRemoveConfirm() {
+      document.getElementById('wlRemoveConfirmModal').classList.remove('show');
+      wlRemoveTargetCode = null;
+    }
+    function submitWlRemove() {
+      var m = whitelistMerchants.find(function (x) { return x.code === wlRemoveTargetCode; });
+      if (m) { m.whitelisted = false; m.addTime = ''; m.operator = ''; }
+      closeWlRemoveConfirm();
+      renderWlPage();
+      crmShowToast('已将「' + (m ? m.name : '') + '」移出白名单', 'success');
+    }
+
+    function openWlPicker() {
+      document.getElementById('wlPickerSearch').value = '';
+      wlPickerChecked = {};
+      renderWlPickerList();
+      document.getElementById('wlPickerModal').classList.add('show');
+    }
+
+    function renderWlPickerList() {
+      var kw = document.getElementById('wlPickerSearch').value.trim();
+      var list = whitelistMerchants.filter(function (m) {
+        if (kw && m.code.indexOf(kw) < 0 && m.name.indexOf(kw) < 0) return false;
+        return true;
+      });
+      var html = list.map(function (m) {
+        if (m.whitelisted) {
+          return '<label style="display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:13px;color:#c0c4cc;cursor:not-allowed;border-bottom:1px solid #f5f7fa;background:#fafbfc;">' +
+            '<input type="checkbox" checked disabled>' +
+            '<span style="flex:1;">' + crmEscapeHtml(m.name) + '</span>' +
+            '<span style="color:#c0c4cc;">' + crmEscapeHtml(m.code) + ' · ' + crmEscapeHtml(m.area) + ' · 已加入</span>' +
+          '</label>';
+        }
+        return '<label style="display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:13px;color:#303133;cursor:pointer;border-bottom:1px solid #f5f7fa;">' +
+          '<input type="checkbox" onchange="wlPickerChecked[\'' + m.code + '\'] = this.checked"' + (wlPickerChecked[m.code] ? ' checked' : '') + '>' +
+          '<span style="flex:1;">' + crmEscapeHtml(m.name) + '</span>' +
+          '<span style="color:#909399;">' + crmEscapeHtml(m.code) + ' · ' + crmEscapeHtml(m.area) + '</span>' +
+        '</label>';
+      }).join('');
+      document.getElementById('wlPickerList').innerHTML = html || '<div style="text-align:center;color:#909399;padding:40px 0;">无匹配的商户</div>';
+    }
+
+    function addPickedMerchants() {
+      var added = [];
+      whitelistMerchants.forEach(function (m) {
+        if (wlPickerChecked[m.code] && !m.whitelisted) {
+          m.whitelisted = true; m.addTime = getNowFull(); m.operator = 'admin';
+          added.push(m.name);
+        }
+      });
+      document.getElementById('wlPickerModal').classList.remove('show');
+      renderWlPage();
+      if (added.length) crmShowToast('已添加 ' + added.length + ' 家商户：' + added.join('、'), 'success');
+      else crmShowToast('未选择商户', 'warning');
+    }
+
+    // =========================================================================
+    // Risk List page
+    // =========================================================================
+
+    // ===== Risk List helpers (platform-side inline) =====
+    function getRiskTag(level) {
+      var map = {
+        '恶劣': '<span class="tag tag--danger">恶劣</span>',
+        '普通': '<span class="tag tag--warning">普通</span>',
+        '无风险': '<span class="tag tag--success">无风险</span>'
+      };
+      return map[level] || level;
+    }
+    function crmShowToast(msg, type) {
+      type = type || 'success';
+      var toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.className = 'toast toast--' + type + ' show';
+      toast.innerHTML = msg;
+      setTimeout(function () { toast.className = 'toast toast--' + type; }, 2500);
+    }
+    function crmEscapeHtml(s) {
+      if (s === null || s === undefined) return '';
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function trimTime(s) {
+      if (!s || s === '—') return s;
+      return String(s).replace(/(\d{4}-\d{2}-\d{2} \d{2}:\d{2}):\d{2}$/, '$1');
+    }
+    function getNowFull() {
+      var d = new Date();
+      var pad = function (n) { return String(n).padStart(2, '0'); };
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+        ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    // ===== Risk List data (platform-side inline copy) =====
+    var platformRiskList = [
+      { id: 'R20260001', area: '沈阳', entity: '广州贤瑞', custName: '辽宁某某商贸有限公司', custShort: '辽宁商贸', custSummary: '辽宁某某商贸', custType: '企业', certType: '营业执照', certNo: '91210100MA1234ABC', legalPerson: '王建国', legalPersonIdCard: '210102197501015678', contacts: [{ name: '张经理', phone: '138****1111', idCard: '210102199001011234' }, { name: '李会计', phone: '139****2222', idCard: '210102199506061234' }], content: '恶意拖欠货款，多次催收未果', amount: '51-100万', riskLevel: '恶劣', remark: '已发律师函', hasAttachment: true, createdAt: '2026-08-15 10:30:00', createdBy: '张明', updatedAt: '2026-09-10 14:00:00', updatedBy: '李娜' },
+      { id: 'R20260002', area: '沈阳', entity: '沈阳M', custName: '沈阳某某生鲜超市', custShort: '沈阳生鲜', custSummary: '沈阳某某生鲜', custType: '个体工商户', certType: '营业执照', certNo: '92210100MA5678DEF', legalPerson: '李秀兰', legalPersonIdCard: '210103198505055678', contacts: [{ name: '王老板', phone: '139****2222', idCard: '210103198505055678' }], content: '开具空头支票', amount: '11-50万', riskLevel: '恶劣', remark: '', hasAttachment: true, createdAt: '2026-08-20 09:15:00', createdBy: '张明', updatedAt: '2026-09-12 11:20:00', updatedBy: '张明' },
+      { id: 'R20260003', area: '丹东', entity: '沈阳G', custName: '丹东某某水产加工厂', custShort: '丹东水产', custSummary: '丹东某某水产', custType: '企业', certType: '营业执照', certNo: '91210600MA9012GHI', legalPerson: '陈志强', legalPersonIdCard: '210104198003156234', contacts: [{ name: '李厂长', phone: '137****3333', idCard: '210104199002023456' }], content: '合同纠纷，拒不履行付款义务', amount: '10万以内', riskLevel: '普通', remark: '诉讼中', hasAttachment: false, createdAt: '2026-09-01 14:00:00', createdBy: '王强', updatedAt: '2026-09-01 14:00:00', updatedBy: '王强' },
+      { id: 'R20260004', area: '盘锦', entity: '武汉鑫果季', custName: '盘锦某某米业', custShort: '盘锦米业', custSummary: '盘锦某某米业', custType: '企业', certType: '营业执照', certNo: '91211100MA3456JKL', legalPerson: '赵国华', legalPersonIdCard: '210105197811207890', contacts: [{ name: '赵总', phone: '136****4444', idCard: '210105198808087890' }, { name: '钱经理', phone: '138****5678', idCard: '210105199002023456' }], content: '供应商货款逾期3个月', amount: '11-50万', riskLevel: '普通', remark: '已协商还款计划', hasAttachment: true, createdAt: '2026-09-05 11:00:00', createdBy: '张明', updatedAt: '2026-09-15 09:30:00', updatedBy: '李娜' },
+      { id: 'R20260005', area: '沈阳', entity: '高碑店C', custName: '刘某某', custShort: '刘某', custSummary: '刘某某', custType: '个人', certType: '身份证', certNo: '210102199503031234', legalPerson: '', legalPersonIdCard: '', contacts: [{ name: '刘某某', phone: '135****5555', idCard: '210102199503031234' }], content: '个人借款担保纠纷', amount: '10万以内', riskLevel: '普通', remark: '', hasAttachment: false, createdAt: '2026-09-08 16:30:00', createdBy: '李娜', updatedAt: '2026-09-08 16:30:00', updatedBy: '李娜' },
+      { id: 'R20260006', area: '丹东', entity: '高碑店Z', custName: '丹东某某物流公司', custShort: '丹东物流', custSummary: '辽东物流集团', custType: '企业', certType: '营业执照', certNo: '91210600MA7890MNO', legalPerson: '孙伟', legalPersonIdCard: '210106197908014567', contacts: [{ name: '孙经理', phone: '134****6666', idCard: '210106199101014567' }], content: '运输途中货物损毁，拒不赔偿', amount: '51-100万', riskLevel: '恶劣', remark: '已立案', hasAttachment: true, createdAt: '2026-09-10 09:00:00', createdBy: '王强', updatedAt: '2026-09-14 15:00:00', updatedBy: '王强' },
+      { id: 'R20260007', area: '盘锦', entity: '葫芦岛1店', custName: '盘锦某某水产店', custShort: '盘锦水产', custSummary: '盘锦某某水产', custType: '个体工商户', certType: '营业执照', certNo: '92211100MA2345PQR', legalPerson: '周明', legalPersonIdCard: '210107198503035678', contacts: [{ name: '周老板', phone: '133****7777', idCard: '210107199303035678' }], content: '欠款已结清，风险已解除', amount: '无', riskLevel: '无风险', remark: '2026-09-12已解除', hasAttachment: false, createdAt: '2026-08-25 10:00:00', createdBy: '张明', updatedAt: '2026-09-12 10:00:00', updatedBy: '张明' },
+      { id: 'R20260008', area: '沈阳', entity: '葫芦岛2店', custName: '沈阳某某餐饮管理公司', custShort: '沈阳餐饮', custSummary: '沈阳某某餐饮', custType: '企业', certType: '营业执照', certNo: '91210100MA6789STU', legalPerson: '吴海涛', legalPersonIdCard: '210108198204046789', contacts: [{ name: '吴经理', phone: '132****8888', idCard: '210108199404046789' }], content: '拖欠供应商货款，已失联', amount: '101万以上', riskLevel: '恶劣', remark: '法人失联', hasAttachment: true, createdAt: '2026-09-12 14:30:00', createdBy: '张明', updatedAt: '2026-09-12 14:30:00', updatedBy: '张明' },
+      { id: 'R20260009', area: '丹东', entity: '葫芦岛3店', custName: '丹东某某建材店', custShort: '丹东建材', custSummary: '辽东物流集团', custType: '个体工商户', certType: '营业执照', certNo: '91210600MA7890MNO', legalPerson: '郑丽华', legalPersonIdCard: '210109198606067890', contacts: [{ name: '郑老板', phone: '131****9999', idCard: '210109199606067890' }], content: '小额欠款逾期', amount: '10万以内', riskLevel: '普通', remark: '催收中', hasAttachment: false, createdAt: '2026-09-15 10:00:00', createdBy: '王强', updatedAt: '2026-09-15 10:00:00', updatedBy: '王强' },
+      { id: 'R20260010', area: '沈阳', entity: '高碑店佳海信', custName: '沈阳某某机电设备公司', custShort: '沈阳机电', custSummary: '沈阳某某机电', custType: '企业', certType: '营业执照', certNo: '91210100MA4567YZA', legalPerson: '钱伟', legalPersonIdCard: '210110198707078901', contacts: [{ name: '钱总', phone: '130****0000', idCard: '210110199707078901' }, { name: '孙总监', phone: '131****1234', idCard: '210110199908088901' }], content: '设备质量问题引发合同纠纷', amount: '11-50万', riskLevel: '普通', remark: '仲裁中', hasAttachment: true, createdAt: '2026-09-16 09:00:00', createdBy: '李娜', updatedAt: '2026-09-16 09:00:00', updatedBy: '李娜' },
+      { id: 'R20260011', area: '大连', entity: '', custName: '大连某某国际贸易有限公司', custShort: '大连国际贸易', custSummary: '大连国际贸易', custType: '企业', certType: '营业执照', certNo: '91210200MA1357QWE', legalPerson: '孙立', legalPersonIdCard: '210102199002023456', contacts: [{ name: '孙经理', phone: '136****1234', idCard: '210102199002023456' }], content: '跨区域拖欠货款，多家商户投诉', amount: '11-50万', riskLevel: '普通', remark: '全局生效记录示例', hasAttachment: false, createdAt: '2026-09-18 10:00:00', createdBy: '李娜', updatedAt: '2026-09-18 10:00:00', updatedBy: '李娜' }
+    ];
+    var riskList = platformRiskList.map(function (r) { return Object.assign({}, r); });
+    var filteredList = riskList.slice();
+    var currentReleaseId = null;
+
+    function onCustTypeChange() {
+      var custType = document.getElementById('fCustType').value;
+      var certInput = document.getElementById('fCertType');
+      var legalG = document.getElementById('fLegalGroup');
+      var legalIdG = document.getElementById('fLegalIdGroup');
+      if (custType === '企业' || custType === '个体工商户') {
+        certInput.value = '营业执照';
+        legalG.style.display = '';
+        legalIdG.style.display = '';
+      } else if (custType === '个人') {
+        certInput.value = '身份证';
+        legalG.style.display = 'none';
+        legalIdG.style.display = 'none';
+        document.getElementById('fLegalPerson').value = '';
+        document.getElementById('fLegalPersonIdCard').value = '';
+      } else {
+        certInput.value = '';
+        legalG.style.display = 'none';
+        legalIdG.style.display = 'none';
+      }
+    }
+
+    // ===== Dynamic contacts =====
+    function addContactRow(contact) {
+      var container = document.getElementById('fContactsContainer');
+      var idx = container.children.length;
+      var div = document.createElement('div');
+      div.className = 'form-row contact-row';
+      div.style.cssText = 'align-items:flex-end;margin-bottom:8px;';
+      div.innerHTML =
+        '<div class="form-group"><label>联系人 <span class="req">*</span></label>' +
+          '<input class="form-input contact-name" placeholder="请输入联系人"></div>' +
+        '<div class="form-group"><label>联系人电话 <span class="req">*</span></label>' +
+          '<input class="form-input contact-phone" placeholder="请输入联系人电话"></div>' +
+        '<div class="form-group"><label>身份证号 <span class="req">*</span></label>' +
+          '<input class="form-input contact-idcard" placeholder="请输入身份证号"></div>' +
+        '<div class="form-group" style="flex-shrink:0;margin-bottom:16px;">' +
+          '<button type="button" class="btn btn--sm" onclick="removeContactRow(this)">删除</button></div>';
+      container.appendChild(div);
+      if (contact) {
+        div.querySelector('.contact-name').value = contact.name || '';
+        div.querySelector('.contact-phone').value = contact.phone || '';
+        div.querySelector('.contact-idcard').value = contact.idCard || '';
+      }
+    }
+    function removeContactRow(btn) {
+      var container = document.getElementById('fContactsContainer');
+      var row = btn.closest('.contact-row');
+      if (!row) return;
+      if (container.children.length <= 1) { crmShowToast('至少保留一个联系人', 'warning'); return; }
+      row.remove();
+    }
+    function getContacts() {
+      var rows = document.querySelectorAll('#fContactsContainer .contact-row');
+      var arr = [];
+      rows.forEach(function (r) {
+        arr.push({
+          name: r.querySelector('.contact-name').value.trim(),
+          phone: r.querySelector('.contact-phone').value.trim(),
+          idCard: r.querySelector('.contact-idcard').value.trim()
+        });
+      });
+      return arr;
+    }
+
+    // 生效等级 = 同证件号码下所有记录的最高风险等级（恶劣 > 普通 > 无风险）
+    function rlEffectiveLevel(certNo) {
+      var order = { '恶劣': 3, '普通': 2, '无风险': 1 };
+      var max = '无风险';
+      riskList.forEach(function (r) {
+        if (r.certNo !== certNo) return;
+        if ((order[r.riskLevel] || 0) > (order[max] || 0)) max = r.riskLevel;
+      });
+      return max;
+    }
+
+    function rlEntityTag(entity) {
+      return entity ? crmEscapeHtml(entity) : '—';
+    }
+
+    function renderRiskList(filterData) {
+      var list = filterData || filteredList;
+      filteredList = list;
+      var tbody = document.getElementById('rl-riskTbody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="13"><div class="empty-state">暂无数据</div></td></tr>';
+        return;
+      }
+      var html = '';
+      list.forEach(function (row) {
+        var ops = '<a onclick="openDetailModal(\'' + row.id + '\')">查看</a>' +
+          '<a onclick="openEditModal(\'' + row.id + '\')">编辑</a>';
+        if (row.riskLevel !== '无风险') {
+          ops += '<a class="danger" onclick="openReleaseModal(\'' + row.id + '\')">解除风险</a>';
+        }
+        var eff = rlEffectiveLevel(row.certNo);
+        var effCell = getRiskTag(eff);
+        if (eff !== row.riskLevel) {
+          effCell += '<div style="font-size:11px;color:#fa541c;margin-top:2px;">高于本条记录</div>';
+        }
+        html += '<tr>' +
+          '<td>' + crmEscapeHtml(row.id) + '</td>' +
+          '<td>' + crmEscapeHtml(row.area) + '</td>' +
+          '<td>' + crmEscapeHtml(row.custSummary || '—') + '</td>' +
+          '<td>' + rlEntityTag(row.entity) + '</td>' +
+          '<td>' + crmEscapeHtml(row.custName) + '</td>' +
+          '<td>' + crmEscapeHtml(row.certNo) + '</td>' +
+          '<td>' + crmEscapeHtml(row.custType) + '</td>' +
+          '<td>' + crmEscapeHtml(row.amount) + '</td>' +
+          '<td>' + getRiskTag(row.riskLevel) + '</td>' +
+          '<td>' + effCell + '</td>' +
+          '<td>' + trimTime(crmEscapeHtml(row.updatedAt)) + '</td>' +
+          '<td>' + crmEscapeHtml(row.updatedBy) + '</td>' +
+          '<td class="col-action">' + ops + '</td>' +
+          '</tr>';
+      });
+      tbody.innerHTML = html;
+    }
+
+    function openAddModal() {
+      document.getElementById('riskFormTitle').textContent = '新增风险客户';
+      document.getElementById('riskEditId').value = '';
+      ['fArea','fEntity','fCustName','fCustShort','fCustSummary','fCertNo','fLegalPerson','fLegalPersonIdCard','fContent','fRemark']
+        .forEach(function (id) { document.getElementById(id).value = ''; });
+      document.getElementById('fCustType').value = '';
+      document.getElementById('fCertType').value = '';
+      document.getElementById('fLegalGroup').style.display = 'none';
+      document.getElementById('fLegalIdGroup').style.display = 'none';
+      updateEntityClear();
+      document.getElementById('fAmount').value = '';
+      document.getElementById('fRiskLevel').value = '';
+      // 新增模式不展示调整原因
+      document.getElementById('fAdjustReasonGroup').style.display = 'none';
+      document.getElementById('fAdjustReason').value = '';
+      document.getElementById('rlDemoBar').style.display = '';
+      // Reset contacts: one empty row
+      document.getElementById('fContactsContainer').innerHTML = '';
+      addContactRow();
+      document.getElementById('riskFormModal').classList.add('show');
+    }
+
+    function openEditModal(id) {
+      var row = riskList.filter(function (r) { return r.id === id; })[0];
+      if (!row) return;
+      document.getElementById('riskFormTitle').textContent = '编辑风险客户';
+      document.getElementById('riskEditId').value = row.id;
+      document.getElementById('fArea').value = row.area || '';
+      document.getElementById('fEntity').value = row.entity || '';
+      updateEntityClear();
+      document.getElementById('fCustName').value = row.custName || '';
+      document.getElementById('fCustShort').value = row.custShort || '';
+      document.getElementById('fCustSummary').value = row.custSummary || '';
+      document.getElementById('fCustType').value = row.custType || '';
+      document.getElementById('fCertType').value = row.certType || '';
+      document.getElementById('fCertNo').value = row.certNo || '';
+      document.getElementById('fLegalPerson').value = row.legalPerson || '';
+      document.getElementById('fLegalPersonIdCard').value = row.legalPersonIdCard || '';
+      // Show/hide legal person fields based on custType
+      var isLegal = (row.custType === '企业' || row.custType === '个体工商户');
+      document.getElementById('fLegalGroup').style.display = isLegal ? '' : 'none';
+      document.getElementById('fLegalIdGroup').style.display = isLegal ? '' : 'none';
+      // Populate contacts
+      var contacts = row.contacts || [{ name: row.contact || '', phone: row.contactPhone || '', idCard: row.contactIdCard || '' }];
+      var container = document.getElementById('fContactsContainer');
+      container.innerHTML = '';
+      contacts.forEach(function (c) { addContactRow(c); });
+      document.getElementById('fContent').value = row.content || '';
+      document.getElementById('fAmount').value = row.amount || '';
+      document.getElementById('fRiskLevel').value = row.riskLevel || '';
+      document.getElementById('fRemark').value = row.remark || '';
+      // 编辑模式展示调整原因（必填）
+      document.getElementById('fAdjustReasonGroup').style.display = '';
+      document.getElementById('fAdjustReason').value = '';
+      document.getElementById('rlDemoBar').style.display = 'none';
+      document.getElementById('riskFormModal').classList.add('show');
+    }
+
+    function closeRiskFormModal() {
+      document.getElementById('riskFormModal').classList.remove('show');
+    }
+
+    // ===== 演示辅助：一键填入已有数据 =====
+    function fillDemoExisting() {
+      document.getElementById('fCertNo').value = '91210600MA7890MNO';
+      rlCheckCertNo();
+    }
+
+    // ===== 证件号码检查：已存在同证件号码记录时自动带出基础信息（风险信息手动维护，均可修改） =====
+    function rlCheckCertNo() {
+      var certNo = document.getElementById('fCertNo').value.trim();
+      if (!certNo) return;
+      var editId = document.getElementById('riskEditId').value;
+      var cur = editId ? riskList.filter(function (r) { return r.id === editId; })[0] : null;
+      if (cur && cur.certNo === certNo) return;
+      var exists = riskList.filter(function (r) { return r.certNo === certNo; });
+      if (!exists.length) return;
+      var src = exists[0];
+      document.getElementById('fArea').value = src.area || '';
+      document.getElementById('fEntity').value = src.entity || '';
+      updateEntityClear();
+      document.getElementById('fCustName').value = src.custName || '';
+      document.getElementById('fCustShort').value = src.custShort || '';
+      document.getElementById('fCustSummary').value = src.custSummary || '';
+      if (src.custType) {
+        document.getElementById('fCustType').value = src.custType;
+        onCustTypeChange();
+        document.getElementById('fCertType').value = src.certType || '';
+      }
+      document.getElementById('fLegalPerson').value = src.legalPerson || '';
+      document.getElementById('fLegalPersonIdCard').value = src.legalPersonIdCard || '';
+      if (src.contacts && src.contacts.length) {
+        var container = document.getElementById('fContactsContainer');
+        container.innerHTML = '';
+        src.contacts.forEach(function (c) { addContactRow(c); });
+      }
+      crmShowToast('已带出同证件号码记录的基础信息，风险信息请手动维护（均可修改）', 'success');
+    }
+
+    // ===== 主体名称选择（从系统商户中单选，可取消；为空则全局生效） =====
+    var rlPickedMerchant = '';
+    function updateEntityClear() {
+      var has = !!document.getElementById('fEntity').value.trim();
+      document.getElementById('fEntityClear').style.display = has ? '' : 'none';
+    }
+    function openRlMerchantPicker() {
+      rlPickedMerchant = document.getElementById('fEntity').value.trim();
+      document.getElementById('rlPickerSearch').value = '';
+      renderRlMerchantPicker();
+      document.getElementById('rlMerchantPickerModal').classList.add('show');
+    }
+    function closeRlMerchantPicker() {
+      document.getElementById('rlMerchantPickerModal').classList.remove('show');
+    }
+    function clearRlMerchant() {
+      rlPickedMerchant = '';
+      document.getElementById('fEntity').value = '';
+      updateEntityClear();
+      crmShowToast('已取消主体名称，该记录将按证件号码全局生效', 'success');
+    }
+    function renderRlMerchantPicker() {
+      var kw = document.getElementById('rlPickerSearch').value.trim();
+      var list = whitelistMerchants.filter(function (m) { return !kw || (m.name || '').indexOf(kw) > -1; });
+      var html = list.map(function (m) {
+        var checked = rlPickedMerchant === m.name ? ' checked' : '';
+        return '<label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #f0f2f5;cursor:pointer;font-size:13px;">' +
+          '<input type="radio" name="rlPickOpt" value="' + crmEscapeHtml(m.name) + '"' + checked + ' onchange="rlPickedMerchant=this.value"> ' +
+          crmEscapeHtml(m.name) + ' <span style="color:#909399;font-size:12px;">（' + crmEscapeHtml(m.code) + '）</span></label>';
+      }).join('');
+      document.getElementById('rlPickerList').innerHTML = html || '<div style="padding:24px;text-align:center;color:#909399;font-size:13px;">未找到商户</div>';
+    }
+    function confirmRlMerchantPick() {
+      if (!rlPickedMerchant) { crmShowToast('请选择商户；不需要关联时请直接关闭弹窗', 'warning'); return; }
+      document.getElementById('fEntity').value = rlPickedMerchant;
+      updateEntityClear();
+      closeRlMerchantPicker();
+    }
+
+    function rlLogName(row) {
+      return (row.custSummary || row.custName || '') + '·' + (row.entity || '全局');
+    }
+
+    function submitRiskForm() {
+      var custType = document.getElementById('fCustType').value;
+      var isLegal = (custType === '企业' || custType === '个体工商户');
+      var contacts = getContacts();
+      var editId = document.getElementById('riskEditId').value;
+
+      var required = {
+        '区域': document.getElementById('fArea').value.trim(),
+        '主体名称': document.getElementById('fEntity').value.trim(),
+        '客户汇总名': document.getElementById('fCustSummary').value.trim(),
+        '客户名称': document.getElementById('fCustName').value.trim(),
+        '客户类型': custType,
+        '证件名称': document.getElementById('fCertType').value,
+        '证件号码': document.getElementById('fCertNo').value.trim(),
+        '风险说明': document.getElementById('fContent').value.trim(),
+        '涉及金额': document.getElementById('fAmount').value,
+        '风险分级': document.getElementById('fRiskLevel').value
+      };
+      var optionalKeys = { '主体名称': 1, '客户汇总名': 1 };
+      for (var k in required) {
+        if (optionalKeys[k]) continue;
+        if (!required[k]) {
+          crmShowToast('请填写「' + k + '」', 'warning');
+          return;
+        }
+      }
+      // Validate contacts
+      for (var i = 0; i < contacts.length; i++) {
+        var c = contacts[i];
+        if (!c.name || !c.phone || !c.idCard) {
+          crmShowToast('第' + (i + 1) + '个联系人的信息请填写完整', 'warning');
+          return;
+        }
+      }
+      // 唯一性：同证件号码 + 同一商户（含全局）仅允许一条
+      var dup = riskList.filter(function (r) { return r.certNo === required['证件号码'] && (r.entity || '') === required['主体名称'] && r.id !== editId; });
+      if (dup.length) {
+        crmShowToast('该证件号码在「' + (required['主体名称'] || '全局') + '」下已存在风险记录（' + dup[0].id + '），同一证件号码+同一商户仅允许维护一条', 'warning');
+        return;
+      }
+
+      var isEdit = !!editId;
+      // 编辑模式：调整原因必填
+      var adjustReason = '';
+      if (isEdit) {
+        adjustReason = document.getElementById('fAdjustReason').value.trim();
+        if (!adjustReason) {
+          crmShowToast('请填写「调整原因」', 'warning');
+          return;
+        }
+      }
+      // 编辑前快照（用于变更前后对比）
+      var oldSnapshot = null;
+      if (isEdit) {
+        var snap = riskList.filter(function (r) { return r.id === editId; })[0];
+        if (snap) oldSnapshot = Object.assign({}, snap);
+      }
+      var now = getNowFull();
+      if (isEdit) {
+        var row = riskList.filter(function (r) { return r.id === editId; })[0];
+        if (row) {
+          row.area = required['区域'];
+          row.entity = required['主体名称'];
+          row.custName = required['客户名称'];
+          row.custShort = document.getElementById('fCustShort').value.trim();
+          row.custSummary = required['客户汇总名'];
+          row.custType = required['客户类型'];
+          row.certType = required['证件名称'];
+          row.certNo = required['证件号码'];
+          row.legalPerson = isLegal ? document.getElementById('fLegalPerson').value.trim() : '';
+          row.legalPersonIdCard = isLegal ? document.getElementById('fLegalPersonIdCard').value.trim() : '';
+          row.contacts = contacts;
+          row.content = required['风险说明'];
+          row.amount = required['涉及金额'];
+          row.riskLevel = required['风险分级'];
+          row.remark = document.getElementById('fRemark').value.trim();
+          row.updatedAt = now;
+          row.updatedBy = '系统管理员';
+        }
+      } else {
+        var newId = 'R' + new Date().getFullYear() + String(Date.now()).slice(-6);
+        riskList.push({
+          id: newId,
+          area: required['区域'],
+          entity: required['主体名称'],
+          custName: required['客户名称'],
+          custShort: document.getElementById('fCustShort').value.trim(),
+          custSummary: required['客户汇总名'],
+          custType: required['客户类型'],
+          certType: required['证件名称'],
+          certNo: required['证件号码'],
+          legalPerson: isLegal ? document.getElementById('fLegalPerson').value.trim() : '',
+          legalPersonIdCard: isLegal ? document.getElementById('fLegalPersonIdCard').value.trim() : '',
+          contacts: contacts,
+          content: required['风险说明'],
+          amount: required['涉及金额'],
+          riskLevel: required['风险分级'],
+          remark: document.getElementById('fRemark').value.trim(),
+          hasAttachment: false,
+          createdAt: now,
+          createdBy: '系统管理员',
+          updatedAt: now,
+          updatedBy: '系统管理员'
+        });
+      }
+      // 组装变更前后对比（diff）
+      var labelKey = { '区域': 'area', '主体名称': 'entity', '客户名称': 'custName', '客户简称': 'custShort', '客户汇总名': 'custSummary', '客户类型': 'custType', '证件名称': 'certType', '证件号码': 'certNo', '法定代表人': 'legalPerson', '涉及金额': 'amount', '风险分级': 'riskLevel' };
+      var logDiff = [];
+      var logName = (required['客户汇总名'] || required['客户名称']) + '·' + (required['主体名称'] || '全局');
+      if (isEdit) {
+        var oldRow = oldSnapshot || {};
+        Object.keys(labelKey).forEach(function (k) {
+          var nv = required[k] || '';
+          var ov = String(oldRow[labelKey[k]] || '');
+          if (nv !== ov) logDiff.push({ f: k, b: ov, a: nv });
+        });
+        var nRemark = document.getElementById('fRemark').value.trim();
+        var oRemark = String(oldRow.remark || '');
+        if (nRemark !== oRemark) logDiff.push({ f: '备注', b: oRemark, a: nRemark });
+        var nLegalId = isLegal ? document.getElementById('fLegalPersonIdCard').value.trim() : '';
+        var oLegalId = String(oldRow.legalPersonIdCard || '');
+        if (nLegalId !== oLegalId) logDiff.push({ f: '法人身份证号', b: oLegalId, a: nLegalId });
+        addRiskChangeLog(logName, '编辑', adjustReason, logDiff);
+      } else {
+        Object.keys(labelKey).forEach(function (k) {
+          if (required[k]) logDiff.push({ f: k, b: '', a: required[k] });
+        });
+        addRiskChangeLog(logName, '新增', '', logDiff);
+      }
+      closeRiskFormModal();
+      rlHandleSearch();
+      crmShowToast(isEdit ? '编辑成功' : '新增成功', 'success');
+    }
+
+    function openDetailModal(id) {
+      var row = riskList.filter(function (r) { return r.id === id; })[0];
+      if (!row) return;
+      var body = document.getElementById('riskDetailBody');
+
+      function val(v) { return crmEscapeHtml(v) || '—'; }
+
+      var html = '';
+      html += '<h4 style="font-size:14px;font-weight:600;margin-bottom:16px;padding-bottom:6px;border-bottom:1px solid var(--border-light);">客户信息</h4>';
+      html += '<div class="info-grid" style="margin-bottom:28px;grid-template-columns:1fr;">';
+      html += '<div class="info-item"><span class="info-item__label">证件号码</span><span class="info-item__value">' + val(row.certNo) + '</span></div>';
+      html += '<div class="info-item"><span class="info-item__label">客户名称</span><span class="info-item__value">' + val(row.custName) + '</span></div>';
+      html += '<div class="info-item"><span class="info-item__label">客户类型</span><span class="info-item__value">' + val(row.custType) + '</span></div>';
+      html += '<div class="info-item"><span class="info-item__label">证件名称</span><span class="info-item__value">' + val(row.certType) + '</span></div>';
+      if (row.custType === '企业' || row.custType === '个体工商户') {
+        html += '<div class="info-item"><span class="info-item__label">法人名称</span><span class="info-item__value">' + val(row.legalPerson) + '</span></div>';
+        html += '<div class="info-item"><span class="info-item__label">法人身份证号</span><span class="info-item__value">' + val(row.legalPersonIdCard) + '</span></div>';
+      }
+      html += '<div class="info-item"><span class="info-item__label">客户简称</span><span class="info-item__value">' + val(row.custShort) + '</span></div>';
+      html += '<div class="info-item"><span class="info-item__label">客户汇总名</span><span class="info-item__value">' + val(row.custSummary) + '</span></div>';
+      html += '<div class="info-item"><span class="info-item__label">区域</span><span class="info-item__value">' + val(row.area) + '</span></div>';
+      html += '<div class="info-item"><span class="info-item__label">主体名称</span><span class="info-item__value">' + val(row.entity) + '</span></div>';
+      html += '<div class="info-item"><span class="info-item__label">生效等级</span><span class="info-item__value">' + getRiskTag(rlEffectiveLevel(row.certNo)) + '<span style="font-size:12px;color:var(--text-secondary);">（同证件号码最高等级）</span></span></div>';
+      html += '</div>';
+
+      var contacts = row.contacts || [{ name: row.contact, phone: row.contactPhone, idCard: row.contactIdCard }];
+      html += '<h4 style="font-size:14px;font-weight:600;margin-bottom:16px;padding-bottom:6px;border-bottom:1px solid var(--border-light);">联系人信息</h4>';
+      html += '<div style="overflow-x:auto;margin-bottom:28px;"><table class="data-table"><thead><tr><th>联系人</th><th>联系人电话</th><th>身份证号</th></tr></thead><tbody>';
+      contacts.forEach(function (c) {
+        html += '<tr><td>' + val(c.name) + '</td><td>' + val(c.phone) + '</td><td>' + val(c.idCard) + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+
+      html += '<h4 style="font-size:14px;font-weight:600;margin-bottom:16px;padding-bottom:6px;border-bottom:1px solid var(--border-light);">实际情况</h4>';
+      html += '<div class="info-grid" style="margin-bottom:28px;grid-template-columns:1fr;">';
+      html += '<div class="info-item"><span class="info-item__label">风险说明</span><span class="info-item__value">' + val(row.content) + '</span></div>';
+      html += '<div class="info-item"><span class="info-item__label">涉及金额</span><span class="info-item__value">' + val(row.amount) + '</span></div>';
+      html += '<div class="info-item"><span class="info-item__label">风险分级</span><span class="info-item__value">' + getRiskTag(row.riskLevel) + '</span></div>';
+      html += '<div class="info-item"><span class="info-item__label">备注</span><span class="info-item__value">' + val(row.remark) + '</span></div>';
+      html += '</div>';
+
+      html += '<h4 style="font-size:14px;font-weight:600;margin-bottom:16px;padding-bottom:6px;border-bottom:1px solid var(--border-light);">附件</h4>';
+      html += '<div style="font-size:13px;color:var(--text-secondary);margin-bottom:28px;">' + (row.hasAttachment ? '已上传附件' : '无附件') + '</div>';
+
+      html += '<h4 style="font-size:14px;font-weight:600;margin-bottom:16px;padding-bottom:6px;border-bottom:1px solid var(--border-light);">操作记录</h4>';
+      html += '<div class="info-grid">';
+      html += '<div class="info-item"><span class="info-item__label">创建时间</span><span class="info-item__value">' + trimTime(val(row.createdAt)) + '</span></div>';
+      html += '<div class="info-item"><span class="info-item__label">创建人</span><span class="info-item__value">' + val(row.createdBy) + '</span></div>';
+      html += '<div class="info-item"><span class="info-item__label">更新时间</span><span class="info-item__value">' + trimTime(val(row.updatedAt)) + '</span></div>';
+      html += '<div class="info-item"><span class="info-item__label">更新人</span><span class="info-item__value">' + val(row.updatedBy) + '</span></div>';
+      html += '</div>';
+
+      body.innerHTML = html;
+      document.getElementById('riskDetailModal').classList.add('show');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('riskDetailModal').classList.remove('show');
+    }
+
+    function openReleaseModal(id) {
+      currentReleaseId = id;
+      var row = riskList.filter(function (r) { return r.id === id; })[0];
+      if (!row) return;
+      var sameCert = riskList.filter(function (r) { return r.certNo === row.certNo && r.riskLevel !== '无风险'; });
+      document.getElementById('relSummary').textContent = row.custSummary || row.custName || '—';
+      document.getElementById('relCustName').textContent = row.custName || '—';
+      document.getElementById('relCertNo').textContent = row.certNo || '—';
+      document.getElementById('relEntity').textContent = row.entity || '全局';
+      document.getElementById('relLevel').textContent = row.riskLevel || '—';
+      document.getElementById('relEntity2').textContent = row.entity || '全局';
+      document.getElementById('relCount').textContent = sameCert.length;
+      document.getElementById('relCount2').textContent = sameCert.length;
+      var radios = document.getElementsByName('releaseScope');
+      radios[0].checked = true;
+      toggleReleaseTip();
+      document.getElementById('releaseModal').classList.add('show');
+    }
+
+    function toggleReleaseTip() {
+      var checked = document.querySelector('input[name="releaseScope"]:checked');
+      if (!checked) return;
+      var scope = checked.value;
+      var tip = document.getElementById('releaseCurrentTip');
+      var row = riskList.filter(function (r) { return r.id === currentReleaseId; })[0];
+      if (!row) return;
+      if (scope === 'current') {
+        var rest = riskList.filter(function (r) { return r.certNo === row.certNo && r.id !== row.id && r.riskLevel !== '无风险'; });
+        tip.textContent = rest.length
+          ? '仅删除当前主体记录；其余 ' + rest.length + ' 条记录仍生效，相关操作将继续按最高等级拦截（生效等级：' + rlEffectiveLevel(row.certNo) + '）'
+          : '当前主体为该证件号码下唯一记录，解除后彻底移出风险监管';
+      } else {
+        tip.textContent = '';
+      }
+    }
+
+    function closeReleaseModal() {
+      document.getElementById('releaseModal').classList.remove('show');
+      currentReleaseId = null;
+    }
+
+    function submitRelease() {
+      var row = riskList.filter(function (r) { return r.id === currentReleaseId; })[0];
+      if (row) {
+        var checked = document.querySelector('input[name="releaseScope"]:checked');
+        var scope = checked ? checked.value : 'current';
+        var targets = scope === 'all'
+          ? riskList.filter(function (r) { return r.certNo === row.certNo && r.riskLevel !== '无风险'; })
+          : [row];
+        var now = getNowFull();
+        targets.forEach(function (t) {
+          addRiskChangeLog(rlLogName(t), '解除', '', [{ f: '风险分级', b: t.riskLevel, a: '无风险' }, { f: '涉及金额', b: t.amount, a: '无' }]);
+          t.riskLevel = '无风险';
+          t.amount = '无';
+          t.updatedAt = now;
+          t.updatedBy = '系统管理员';
+        });
+        crmShowToast(scope === 'all' ? '已解除全部 ' + targets.length + ' 条风险记录' : '已解除当前主体风险记录', 'success');
+      }
+      closeReleaseModal();
+      rlHandleSearch();
+    }
+
+    function rlHandleSearch() {
+      var area = document.getElementById('rl-filterArea').value.trim();
+      var entity = document.getElementById('rl-filterEntity').value.trim();
+      var custName = document.getElementById('rl-filterCustName').value.trim();
+      var certNo = document.getElementById('rl-filterCertNo').value.trim();
+      var custSummary = document.getElementById('rl-filterCustSummary').value.trim();
+      var custType = document.getElementById('rl-filterCustType').value;
+      var riskLevel = document.getElementById('rl-filterRiskLevel').value;
+      var amount = document.getElementById('rl-filterAmount').value;
+      var dateStart = document.getElementById('rl-filterDateStart').value;
+      var dateEnd = document.getElementById('rl-filterDateEnd').value;
+
+      filteredList = riskList.filter(function (r) {
+        if (area && (r.area || '').indexOf(area) === -1) return false;
+        if (entity) {
+          if (entity === '全局') { if (r.entity) return false; }
+          else if ((r.entity || '').indexOf(entity) === -1) return false;
+        }
+        if (custName && (r.custName || '').indexOf(custName) === -1) return false;
+        if (certNo && (r.certNo || '').indexOf(certNo) === -1) return false;
+        if (custSummary && (r.custSummary || '').indexOf(custSummary) === -1) return false;
+        if (custType && r.custType !== custType) return false;
+        if (riskLevel && r.riskLevel !== riskLevel) return false;
+        if (amount && r.amount !== amount) return false;
+        if (dateStart || dateEnd) {
+          var created = (r.createdAt || '').substring(0, 10);
+          if (dateStart && created < dateStart) return false;
+          if (dateEnd && created > dateEnd) return false;
+        }
+        return true;
+      });
+      renderRiskList(filteredList);
+      crmShowToast('查询完成，共 ' + filteredList.length + ' 条', 'success');
+    }
+
+    function rlHandleReset() {
+      ['rl-filterArea','rl-filterEntity','rl-filterCustName','rl-filterCertNo','rl-filterCustSummary','rl-filterDateStart','rl-filterDateEnd']
+        .forEach(function (id) { document.getElementById(id).value = ''; });
+      ['rl-filterCustType','rl-filterRiskLevel','rl-filterAmount']
+        .forEach(function (id) { document.getElementById(id).value = ''; });
+      filteredList = riskList.slice();
+      renderRiskList(filteredList);
+      crmShowToast('已重置筛选条件', 'success');
+    }
+
+    function exportRiskList() {
+      crmShowToast('导出成功', 'success');
+    }
+
+    function openImportModal() {
+      clearImportFile();
+      document.getElementById('importModal').classList.add('show');
+    }
+    function closeImportModal() {
+      document.getElementById('importModal').classList.remove('show');
+    }
+    function downloadImportTemplate() {
+      var headers = ['区域','主体名称（可空=全局生效）','客户名称','客户简称','客户汇总名','客户类型','证件名称','证件号码','法人名称','法人身份证号','联系人','联系人电话','身份证号','风险说明','涉及金额','风险分级','备注'];
+      var csv = '\uFEFF' + headers.join(',') + '\n';
+      csv += '示例一：沈阳,沈阳M,测试公司,测试,测试汇总,企业,营业执照,91210100MA00000001,张三,210102199001011234,李经理,138****0000,210102199001011234,测试风险说明,10万以内,普通,测试备注\n';
+      csv += '示例二：沈阳,,测试公司2,测试2,测试汇总2,企业,营业执照,91210100MA00000002,李四,210102199202022345,王经理,139****0000,210102199202022345,测试风险说明2,11-50万,恶劣,测试备注2（主体名称留空=全局生效）\n';
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = '风险客户导入模板.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      crmShowToast('模板已下载', 'success');
+    }
+    function handleImportFile(input) {
+      var file = input.files[0];
+      if (!file) return;
+      var sizeMB = file.size / 1024 / 1024;
+      if (sizeMB > 10) {
+        crmShowToast('文件大小不能超过10MB', 'warning');
+        clearImportFile();
+        return;
+      }
+      var ext = file.name.split('.').pop().toLowerCase();
+      if (['xlsx','xls','csv'].indexOf(ext) === -1) {
+        crmShowToast('仅支持 .xlsx, .xls, .csv 格式', 'warning');
+        clearImportFile();
+        return;
+      }
+      document.getElementById('importFileNameText').textContent = file.name + '（' + sizeMB.toFixed(2) + 'MB）';
+      document.getElementById('importFileName').style.display = '';
+    }
+    function clearImportFile() {
+      var input = document.getElementById('importFileInput');
+      if (input) { input.value = ''; }
+      var nameDiv = document.getElementById('importFileName');
+      if (nameDiv) { nameDiv.style.display = 'none'; }
+    }
+    function confirmImport() {
+      var input = document.getElementById('importFileInput');
+      if (!input.files || !input.files[0]) {
+        crmShowToast('请先选择文件', 'warning');
+        return;
+      }
+      closeImportModal();
+      addRiskChangeLog('（批量导入）', '导入', '', [ { f: '导入数据', b: '', a: '批量导入风险客户' } ]);
+      crmShowToast('导入成功', 'success');
+      rlHandleSearch();
+    }
+
+    function refreshList() {
+      filteredList = riskList.slice();
+      renderRiskList(filteredList);
+      crmShowToast('已刷新', 'success');
+    }
+
+    function getCurrentDate() {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function getCurrentTime() {
+      var d = new Date();
+      return getCurrentDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    // ===== 平台端审批流设置 =====
+    // 当前登录审批人（模拟），用于审批列表过滤
+    var pfCurrentApprover = '平台管理员';
+    var pfApprovalFlowList = [
+      { id: 1, type: '风险客户审批', bizType: '客户', modifyDate: '2026-09-25', modifier: 'admin', remark: '恶劣级风险客户建档/启用/开单统一审批流', status: '启用', approvers: ['平台管理员','风控主管'] },
+      { id: 2, type: '风险客户审批', bizType: '供应商', modifyDate: '2026-10-08', modifier: 'admin', remark: '恶劣级供应商建档/采购审批流', status: '启用', approvers: ['风控专员A','风控专员B'] }
+    ];
+    var pfEditingFlowIdx = -1;
+
+    function renderPfApprovalFlow() {
+      var tbody = document.getElementById('pfApprovalFlowBody');
+      var html = pfApprovalFlowList.map(function (item, idx) {
+        var statusTag = item.status === '启用'
+          ? '<span class="tag tag--success">启用</span>'
+          : '<span class="tag tag--neutral">停用</span>';
+        var bizTag = item.bizType === '供应商'
+          ? '<span class="tag tag--warning">供应商</span>'
+          : '<span class="tag tag--primary">客户</span>';
+        return '<tr>' +
+          '<td>' + (idx + 1) + '</td>' +
+          '<td>' + item.type + '</td>' +
+          '<td>' + bizTag + '</td>' +
+          '<td>' + item.modifyDate + '</td>' +
+          '<td>' + item.modifier + '</td>' +
+          '<td>' + item.remark + '</td>' +
+          '<td>' + statusTag + '</td>' +
+          '<td><a style="color:var(--c-primary, #2459e6);font-weight:600;cursor:pointer;" onclick="openPfApprovalFlowEditModal(' + idx + ')">编辑</a>' +
+          '<span style="color:#dcdfe6;margin:0 6px;">|</span>' +
+          '<a style="color:#f56c6c;font-weight:600;cursor:pointer;" onclick="deletePfApprovalFlow(' + idx + ')">删除</a></td>' +
+        '</tr>';
+      }).join('');
+      tbody.innerHTML = html || '<tr><td colspan="8" style="text-align:center;color:#909399;padding:32px;">暂无数据</td></tr>';
+      var totalEl = document.getElementById('pfAfTotal');
+      if (totalEl) totalEl.textContent = pfApprovalFlowList.length;
+    }
+
+    function searchPfApprovalFlow() {
+      crmShowToast('查询完成，共 ' + pfApprovalFlowList.length + ' 条', 'success');
+      renderPfApprovalFlow();
+    }
+    function resetPfApprovalFlow() {
+      crmShowToast('已重置筛选条件', 'success');
+      renderPfApprovalFlow();
+    }
+
+    function openPfApprovalFlowEditModal(idx) {
+      pfEditingFlowIdx = (typeof idx === 'number') ? idx : -1;
+      document.getElementById('pfAfeTitle').textContent = pfEditingFlowIdx >= 0 ? '编辑审批流' : '新增审批流';
+      if (pfEditingFlowIdx >= 0) {
+        var item = pfApprovalFlowList[pfEditingFlowIdx];
+        document.getElementById('pfAfeBizType').value = item.bizType || '';
+        document.querySelector('input[name="pfAfeReviewerType"][value="assigned"]').checked = true;
+        document.getElementById('pfAfeReviewer').value = item.approvers ? item.approvers[0] : '';
+        document.getElementById('pfAfeMethod').value = (item.approvers && item.approvers.length > 1) ? '会签' : '或签';
+        document.getElementById('pfAfeRemark').value = item.remark === '—' ? '' : item.remark;
+      } else {
+        document.getElementById('pfAfeBizType').value = '';
+        document.querySelector('input[name="pfAfeReviewerType"][value="assigned"]').checked = true;
+        document.getElementById('pfAfeReviewer').value = '';
+        document.getElementById('pfAfeMethod').value = '';
+        document.getElementById('pfAfeRemark').value = '';
+      }
+      togglePfAfeReviewer();
+      document.getElementById('pfApprovalFlowEditModal').classList.add('show');
+    }
+
+    function closePfApprovalFlowEditModal() {
+      document.getElementById('pfApprovalFlowEditModal').classList.remove('show');
+    }
+
+    function togglePfAfeReviewer() {
+      var checked = document.querySelector('input[name="pfAfeReviewerType"]:checked');
+      var val = checked ? checked.value : 'assigned';
+      document.getElementById('pfAfeReviewerField').style.display = val === 'assigned' ? '' : 'none';
+    }
+
+    function savePfApprovalFlow() {
+      var reviewerType = document.querySelector('input[name="pfAfeReviewerType"]:checked').value;
+      var reviewer = document.getElementById('pfAfeReviewer').value;
+      var method = document.getElementById('pfAfeMethod').value;
+      var bizType = document.getElementById('pfAfeBizType').value;
+      if (!bizType) { crmShowToast('请选择业务类型', 'warning'); return; }
+      if (reviewerType === 'assigned' && !reviewer) { crmShowToast('请选择审核人', 'warning'); return; }
+      if (!method) { crmShowToast('请选择审批方式', 'warning'); return; }
+      var remark = document.getElementById('pfAfeRemark').value.trim() || '—';
+      var approvers = reviewerType === 'assigned' ? [reviewer] : [];
+      if (pfEditingFlowIdx >= 0) {
+        var item = pfApprovalFlowList[pfEditingFlowIdx];
+        item.bizType = bizType;
+        item.remark = remark;
+        item.modifyDate = getCurrentDate();
+        item.approvers = approvers;
+      } else {
+        pfApprovalFlowList.push({
+          id: pfApprovalFlowList.length + 1,
+          type: '风险客户审批',
+          bizType: bizType,
+          modifyDate: getCurrentDate(),
+          modifier: 'admin',
+          remark: remark,
+          status: '启用',
+          approvers: approvers
+        });
+      }
+      renderPfApprovalFlow();
+      closePfApprovalFlowEditModal();
+      crmShowToast(pfEditingFlowIdx >= 0 ? '审批流已更新' : '审批流已新增', 'success');
+      pfEditingFlowIdx = -1;
+    }
+
+    function deletePfApprovalFlow(idx) {
+      pfApprovalFlowList.splice(idx, 1);
+      renderPfApprovalFlow();
+      crmShowToast('审批流已删除', 'success');
+    }
+
+    // ===== 平台端审批列表（含来源/名称列，按当前审批人过滤） =====
+    var pfApprovalListData = [
+      { no: 'PF202610001', relNo: '8825010600001', source: '商户端', sourceName: '沈阳M门店', type: '风险客户建档审批', bizType: '客户', summary: '广州贤瑞 - 恶劣级客户建档审批', method: '或签', initiator: '陈店主', time: '2026-10-01 09:20', status: '审核中', businessType: '客户', remark: '—', operator: '—', opTime: '—', approver: '平台管理员' },
+      { no: 'PF202610002', relNo: '8825111900002', source: '商户端', sourceName: '沈阳G门店', type: '风险客户启用审批', bizType: '客户', summary: '沈阳M - 恶劣级客户启用审批', method: '会签', initiator: '李店主', time: '2026-10-02 14:00', status: '审核中', businessType: '客户', remark: '客户已交保证金', operator: '—', opTime: '—', approver: '风控主管' },
+      { no: 'PF202610003', relNo: 'SO20261005001', source: '商户端', sourceName: '武汉鑫果季', type: '风险客户开单审批', bizType: '客户', summary: '广州贤瑞 - 恶劣级客户开单审批', method: '或签', initiator: '王店长', time: '2026-10-05 10:30', status: '审核通过', businessType: '客户', remark: '审批通过，单次放行', operator: '平台管理员', opTime: '2026-10-05 11:00', approver: '平台管理员' },
+      { no: 'PF202610004', relNo: 'SP8825010600088', source: '供应商管理端', sourceName: '高碑店C供应商系统', type: '风险客户采购审批', bizType: '供应商', summary: '高碑店佳海信 - 恶劣级供应商采购审批', method: '或签', initiator: '赵采购', time: '2026-10-06 15:00', status: '已驳回', businessType: '供应商', remark: '担保理由不充分', operator: '风控主管', opTime: '2026-10-06 16:20', approver: '风控主管' },
+      { no: 'PF202610005', relNo: 'XC20261007001', source: '信控端', sourceName: '沈阳信控中心', type: '风险客户建档审批', bizType: '客户', summary: '【多商户】沈阳M、沈阳G、武汉鑫果季 - 共同建档审批', method: '会签', initiator: '信控专员', time: '2026-10-07 09:00', status: '审核中', businessType: '客户', remark: '信控端发起，涉及3个商户', operator: '—', opTime: '—', approver: '平台管理员' },
+      { no: 'PF202610006', relNo: 'XC20261008001', source: '信控端', sourceName: '丹东信控中心', type: '风险客户启用审批', bizType: '客户', summary: '【多商户】葫芦岛1店、葫芦岛2店、葫芦岛3店 - 共同启用审批', method: '会签', initiator: '信控专员', time: '2026-10-08 11:00', status: '审核通过', businessType: '客户', remark: '3个商户统一审批通过', operator: '风控专员A', opTime: '2026-10-08 14:30', approver: '风控专员A' },
+      { no: 'PF202610007', relNo: 'SO20261009001', source: '商户端', sourceName: '高碑店Z门店', type: '风险客户开单审批', bizType: '客户', summary: '高碑店C - 恶劣级客户开单审批', method: '或签', initiator: '孙店长', time: '2026-10-09 16:00', status: '审核中', businessType: '客户', remark: '—', operator: '—', opTime: '—', approver: '平台管理员' },
+      { no: 'PF202610008', relNo: 'PO20261010001', source: '供应商管理端', sourceName: '高碑店佳海信供应商系统', type: '风险客户采购审批', bizType: '供应商', summary: '高碑店Z - 恶劣级供应商采购审批', method: '或签', initiator: '钱采购', time: '2026-10-10 09:30', status: '审核通过', businessType: '供应商', remark: '审批通过，单次放行', operator: '平台管理员', opTime: '2026-10-10 10:00', approver: '平台管理员' },
+      { no: 'PF202610009', relNo: 'SP8825091600099', source: '供应商管理端', sourceName: '葫芦岛1店供应商系统', type: '风险客户建档审批', bizType: '供应商', summary: '葫芦岛1店供应商 - 恶劣级供应商建档审批', method: '或签', initiator: '周采购', time: '2026-10-11 10:00', status: '审核中', businessType: '供应商', remark: '新建恶劣级供应商建档', operator: '—', opTime: '—', approver: '风控专员A' },
+      { no: 'PF202610010', relNo: 'SP8825091600100', source: '商户端', sourceName: '葫芦岛2店', type: '风险客户建档审批', bizType: '客户', summary: '葫芦岛2店客户 - 恶劣级客户建档审批', method: '会签', initiator: '吴店主', time: '2026-10-11 11:30', status: '审核中', businessType: '客户', remark: '—', operator: '—', opTime: '—', approver: '风控主管' }
+    ];
+
+    function renderPfApprovalList() {
+      var tbody = document.getElementById('pfApprovalListBody');
+      // 只显示分配给当前审批人的单据
+      var visible = pfApprovalListData.filter(function (item) { return item.approver === pfCurrentApprover; });
+      var html = visible.map(function (item, idx) {
+        var statusTag = '';
+        if (item.status === '审核通过') statusTag = '<span class="tag tag--success">审核通过</span>';
+        else if (item.status === '审核中') statusTag = '<span class="tag tag--primary">审核中</span>';
+        else statusTag = '<span class="tag tag--danger">已驳回</span>';
+        var op = item.status === '审核中'
+          ? '<a style="color:#67c23a;font-weight:600;cursor:pointer;" onclick="approvePfApprovalList(\'' + item.no + '\')">审核通过</a><span style="color:#dcdfe6;margin:0 6px;">|</span><a style="color:#f56c6c;font-weight:600;cursor:pointer;" onclick="rejectPfApprovalList(\'' + item.no + '\')">审批拒绝</a>'
+          : '—';
+        var bizTag = item.businessType === '供应商'
+          ? '<span class="tag tag--warning">供应商</span>'
+          : '<span class="tag tag--primary">客户</span>';
+        var sourceTag = '';
+        if (item.source === '商户端') sourceTag = '<span class="tag tag--primary" style="white-space:nowrap;">商户端</span>';
+        else if (item.source === '信控端') sourceTag = '<span class="tag tag--success" style="white-space:nowrap;">信控端</span>';
+        else sourceTag = '<span class="tag tag--warning" style="white-space:nowrap;">供应商管理端</span>';
+        return '<tr>' +
+          '<td>' + (idx + 1) + '</td>' +
+          '<td style="white-space:nowrap;">' + item.no + '</td>' +
+          '<td style="white-space:nowrap;">' + sourceTag + '</td>' +
+          '<td style="white-space:nowrap;">' + item.sourceName + '</td>' +
+          '<td style="white-space:nowrap;">' + item.relNo + '</td>' +
+          '<td style="white-space:nowrap;">' + item.type + '</td>' +
+          '<td>' + item.summary + '</td>' +
+          '<td style="white-space:nowrap;">' + item.method + '</td>' +
+          '<td style="white-space:nowrap;">' + item.initiator + '</td>' +
+          '<td style="white-space:nowrap;">' + item.time + '</td>' +
+          '<td style="white-space:nowrap;">' + statusTag + '</td>' +
+          '<td style="white-space:nowrap;">' + bizTag + '</td>' +
+          '<td>' + item.remark + '</td>' +
+          '<td style="white-space:nowrap;">' + item.operator + '</td>' +
+          '<td style="white-space:nowrap;">' + item.opTime + '</td>' +
+          '<td style="position:sticky;right:0;background:#fff;z-index:1;white-space:nowrap;">' + op + '</td>' +
+        '</tr>';
+      }).join('');
+      tbody.innerHTML = html || '<tr><td colspan="16" style="text-align:center;color:#909399;padding:32px;">暂无数据</td></tr>';
+      var totalEl = document.getElementById('pfApTotal');
+      if (totalEl) totalEl.textContent = visible.length;
+    }
+
+    function searchPfApprovalList() {
+      var no = document.getElementById('pfApNo').value.trim();
+      var sourceName = document.getElementById('pfApSourceName').value.trim();
+      var source = document.getElementById('pfApSource').value;
+      var bizType = document.getElementById('pfApBizType').value;
+      var status = document.getElementById('pfApStatus').value;
+      var rows = document.querySelectorAll('#pfApprovalListBody tr');
+      var shown = 0;
+      var visible = pfApprovalListData.filter(function (item) { return item.approver === pfCurrentApprover; });
+      visible.forEach(function (item, i) {
+        var tr = rows[i];
+        if (!tr) return;
+        var ok = true;
+        if (no && item.no.indexOf(no) < 0) ok = false;
+        if (sourceName && item.sourceName.indexOf(sourceName) < 0) ok = false;
+        if (source && item.source !== source) ok = false;
+        if (bizType && item.businessType !== bizType) ok = false;
+        if (status && item.status !== status) ok = false;
+        tr.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      var totalEl = document.getElementById('pfApTotal');
+      if (totalEl) totalEl.textContent = shown;
+      crmShowToast('查询完成，匹配 ' + shown + ' 条', 'success');
+    }
+
+    function resetPfApprovalList() {
+      document.getElementById('pfApNo').value = '';
+      document.getElementById('pfApSourceName').value = '';
+      document.getElementById('pfApSource').value = '';
+      document.getElementById('pfApBizType').value = '';
+      document.getElementById('pfApStatus').value = '';
+      renderPfApprovalList();
+      crmShowToast('已重置筛选条件', 'success');
+    }
+
+    function approvePfApprovalList(no) {
+      var item = pfApprovalListData.find(function (x) { return x.no === no; });
+      if (!item) return;
+      item.status = '审核通过';
+      item.opTime = getCurrentTime();
+      item.operator = pfCurrentApprover;
+      renderPfApprovalList();
+      crmShowToast('审批已通过', 'success');
+    }
+
+    function rejectPfApprovalList(no) {
+      var item = pfApprovalListData.find(function (x) { return x.no === no; });
+      if (!item) return;
+      item.status = '已驳回';
+      item.opTime = getCurrentTime();
+      item.operator = pfCurrentApprover;
+      renderPfApprovalList();
+      crmShowToast('审批已驳回', 'error');
+    }
+  </script>
+</body>
+</html>
