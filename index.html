@@ -1559,9 +1559,6 @@
         }
         var eff = rlEffectiveLevel(row.certNo);
         var effCell = getRiskTag(eff);
-        if (eff !== row.riskLevel) {
-          effCell += '<div style="font-size:11px;color:#fa541c;margin-top:2px;">高于本条记录</div>';
-        }
         html += '<tr>' +
           '<td>' + crmEscapeHtml(row.id) + '</td>' +
           '<td>' + crmEscapeHtml(row.area) + '</td>' +
@@ -1880,7 +1877,7 @@
       html += '<div class="info-item"><span class="info-item__label">客户汇总名</span><span class="info-item__value">' + val(row.custSummary) + '</span></div>';
       html += '<div class="info-item"><span class="info-item__label">区域</span><span class="info-item__value">' + val(row.area) + '</span></div>';
       html += '<div class="info-item"><span class="info-item__label">主体名称</span><span class="info-item__value">' + val(row.entity) + '</span></div>';
-      html += '<div class="info-item"><span class="info-item__label">生效等级</span><span class="info-item__value">' + getRiskTag(rlEffectiveLevel(row.certNo)) + '<span style="font-size:12px;color:var(--text-secondary);">（同证件号码最高等级）</span></span></div>';
+      html += '<div class="info-item"><span class="info-item__label">生效等级</span><span class="info-item__value">' + getRiskTag(rlEffectiveLevel(row.certNo)) + '</span></div>';
       html += '</div>';
 
       var contacts = row.contacts || [{ name: row.contact, phone: row.contactPhone, idCard: row.contactIdCard }];

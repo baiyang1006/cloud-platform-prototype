@@ -467,18 +467,18 @@ body {
   .info-grid { grid-template-columns: 1fr; }
 }
 
-/* ===== 风险清单弹窗：表单整体收窄并水平居中 ===== */
+/* ===== 风险清单弹窗：表单整体收窄并水平居中（详情居左） ===== */
 #riskFormModal .modal__body > h4,
 #riskFormModal .modal__body > .form-group,
 #riskFormModal .modal__body > #rlDemoBar,
 #riskFormModal .modal__body > #fContactsContainer,
 #riskFormModal .modal__body > #fAddContactBar,
-#riskFormModal .modal__body > #fAttachmentBox,
-#riskDetailModal .info-grid {
+#riskFormModal .modal__body > #fAttachmentBox {
   max-width: 480px;
   margin-left: auto !important;
   margin-right: auto !important;
 }
+#riskDetailModal .info-grid { max-width: 480px; }
 
 /* 联系人行：按 150:180:250 比例分配（联系人/电话/身份证号），右边缘与整体对齐；
    删除按钮列退出分宽、不换行 */
